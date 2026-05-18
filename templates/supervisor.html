@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Научный руководитель</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+
+        /* Верхняя панель */
+        .top-bar {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #3498db;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .back-btn {
+            background: #3498db;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #2980b9;
+        }
+
+        /* Контейнер */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        /* Карточка приветствия */
+        .welcome-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .welcome-card h1 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .welcome-card p {
+            color: #7f8c8d;
+        }
+
+        /* Список аспирантов */
+        .students-title {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .student-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .student-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .student-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .student-avatar {
+            width: 50px;
+            height: 50px;
+            background: #3498db;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .student-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .student-year {
+            font-size: 13px;
+            color: #7f8c8d;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 12px 0;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #7f8c8d;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #2ecc71;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .view-btn {
+            width: 100%;
+            padding: 10px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 8px;
+            color: #2c3e50;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .view-btn:hover {
+            background: #3498db;
+            color: white;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="logo">Маршрутизатор <span>аспиранта</span></div>
+        <div class="user-info">
+            <span>👨‍🏫 Профессор Петров</span>
+            <a href="/" class="back-btn">← Выйти</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="welcome-card">
+            <h1>👋 Здравствуйте, Александр Сергеевич!</h1>
+            <p>Вот что сегодня происходит с вашими аспирантами</p>
+        </div>
+
+        <div class="students-title">
+            📋 Мои аспиранты
+            <span class="status-badge status-warning">⚠️ 2 требуют внимания</span>
+        </div>
+
+        <div class="students-grid">
+            <!-- Карточка аспиранта 1 -->
+            <div class="student-card" onclick="alert('Открыть профиль Ивана Иванова')">
+                <div class="student-header">
+                    <div class="student-avatar">И</div>
+                    <div>
+                        <div class="student-name">Иван Иванов</div>
+                        <div class="student-year">2 курс, направление «Менеджмент»</div>
+                    </div>
+                </div>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">Всего задач</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">5</div>
+                        <div class="stat-label">Выполнено</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" style="color: #e74c3c;">2</div>
+                        <div class="stat-label">Просрочено</div>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 62%"></div>
+                </div>
+                <button class="view-btn">📊 Посмотреть график аспиранта</button>
+            </div>
+
+            <!-- Карточка аспиранта 2 -->
+            <div class="student-card" onclick="alert('Открыть профиль Марии Смирновой')">
+                <div class="student-header">
+                    <div class="student-avatar">М</div>
+                    <div>
+                        <div class="student-name">Мария Смирнова</div>
+                        <div class="student-year">1 курс, направление «Экономика»</div>
+                    </div>
+                </div>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value">6</div>
+                        <div class="stat-label">Всего задач</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">4</div>
+                        <div class="stat-label">Выполнено</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" style="color: #e74c3c;">1</div>
+                        <div class="stat-label">Просрочено</div>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 66%"></div>
+                </div>
+                <button class="view-btn">📊 Посмотреть график аспиранта</button>
+            </div>
+
+            <!-- Карточка аспиранта 3 -->
+            <div class="student-card" onclick="alert('Открыть профиль Алексея Петрова')">
+                <div class="student-header">
+                    <div class="student-avatar">А</div>
+                    <div>
+                        <div class="student-name">Алексей Петров</div>
+                        <div class="student-year">3 курс, направление «Менеджмент»</div>
+                    </div>
+                </div>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value">12</div>
+                        <div class="stat-label">Всего задач</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">10</div>
+                        <div class="stat-label">Выполнено</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" style="color: #27ae60;">0</div>
+                        <div class="stat-label">Просрочено</div>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 83%"></div>
+                </div>
+                <button class="view-btn">📊 Посмотреть график аспиранта</button>
+            </div>
+        </div>
+
+        <!-- Блок с уведомлениями -->
+        <div style="margin-top: 30px;">
+            <div class="students-title">🔔 Последние уведомления</div>
+            <div style="background: white; border-radius: 16px; padding: 20px;">
+                <div style="padding: 12px 0; border-bottom: 1px solid #eee; display: flex; gap: 15px; align-items: center;">
+                    <span style="font-size: 20px;">⚠️</span>
+                    <div>
+                        <strong>Просрочена задача</strong>
+                        <div style="font-size: 13px; color: #7f8c8d;">Иван Иванов не сдал отчёт за семестр (срок был 10.05.2025)</div>
+                    </div>
+                </div>
+                <div style="padding: 12px 0; border-bottom: 1px solid #eee; display: flex; gap: 15px; align-items: center;">
+                    <span style="font-size: 20px;">📝</span>
+                    <div>
+                        <strong>Новая задача</strong>
+                        <div style="font-size: 13px; color: #7f8c8d;">Марии Смирновой добавлена задача «Подготовить статью в сборник»</div>
+                    </div>
+                </div>
+                <div style="padding: 12px 0; display: flex; gap: 15px; align-items: center;">
+                    <span style="font-size: 20px;">✅</span>
+                    <div>
+                        <strong>Задача выполнена</strong>
+                        <div style="font-size: 13px; color: #7f8c8d;">Алексей Петров успешно прошёл предзащиту</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

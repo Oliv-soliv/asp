@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Добро пожаловать</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .container {
+            text-align: center;
+        }
+        h1 {
+            color: white;
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .subtitle {
+            color: rgba(255,255,255,0.8);
+            font-size: 18px;
+            margin-bottom: 40px;
+        }
+        .buttons {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: white;
+            color: #667eea;
+            padding: 15px 40px;
+            font-size: 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .btn-student {
+            background: white;
+            color: #667eea;
+        }
+        .btn-supervisor {
+            background: #ffd700;
+            color: #2c3e50;
+        }
+        .btn-supervisor:hover {
+            background: #ffec80;
+        }
+        @media (max-width: 600px) {
+            h1 { font-size: 32px; }
+            .btn { padding: 12px 30px; font-size: 16px; }
+            .buttons { gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Маршрутизатор аспиранта</h1>
+        <div class="subtitle">Выберите вашу роль</div>
+        <div class="buttons">
+            <a href="/chart">
+                <button class="btn btn-student">🎓 Аспирант</button>
+            </a>
+            <a href="/supervisor">
+                <button class="btn btn-supervisor">👨‍🏫 Научный руководитель</button>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
