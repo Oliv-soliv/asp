@@ -54,6 +54,19 @@
             background: #2980b9;
         }
 
+        .hamburger {
+            font-size: 24px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: white;
+            margin-right: 10px;
+        }
+
+        .hamburger:hover {
+            opacity: 0.8;
+        }
+
         /* Контейнер */
         .container {
             max-width: 1400px;
@@ -224,12 +237,15 @@
 </head>
 <body>
     <div class="top-bar">
+    <div style="display: flex; align-items: center; gap: 20px;">
+        <button class="hamburger" id="hamburgerBtn">☰</button>
         <div class="logo">Маршрутизатор <span>аспиранта</span></div>
-        <div class="user-info">
-            <span>👨‍🏫 Профессор Петров</span>
-            <a href="/" class="back-btn">← Выйти</a>
-        </div>
     </div>
+    <div class="user-info">
+        <span>👨‍🏫 Профессор Петров</span>
+        <a href="/" class="back-btn">← Выйти</a>
+    </div>
+</div>
 
     <div class="container">
         <div class="welcome-card">
@@ -238,98 +254,65 @@
         </div>
 
         <div class="students-title">
-            📋 Мои аспиранты
-            <span class="status-badge status-warning">⚠️ 2 требуют внимания</span>
-        </div>
+    📋 Мои аспиранты
+    <span class="status-badge status-warning">⚠️ 2 требуют внимания</span>
+</div>
 
-        <div class="students-grid">
-            <!-- Карточка аспиранта 1 -->
-            <div class="student-card" onclick="alert('Открыть профиль Ивана Иванова')">
-                <div class="student-header">
-                    <div class="student-avatar">И</div>
-                    <div>
-                        <div class="student-name">Иван Иванов</div>
-                        <div class="student-year">2 курс, направление «Менеджмент»</div>
-                    </div>
-                </div>
-                <div class="stats">
-                    <div class="stat">
-                        <div class="stat-value">8</div>
-                        <div class="stat-label">Всего задач</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-value">5</div>
-                        <div class="stat-label">Выполнено</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-value" style="color: #e74c3c;">2</div>
-                        <div class="stat-label">Просрочено</div>
-                    </div>
-                </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" style="width: 62%"></div>
-                </div>
-                <button class="view-btn">📊 Посмотреть график аспиранта</button>
-            </div>
-
-            <!-- Карточка аспиранта 2 -->
-            <div class="student-card" onclick="alert('Открыть профиль Марии Смирновой')">
-                <div class="student-header">
-                    <div class="student-avatar">М</div>
-                    <div>
-                        <div class="student-name">Мария Смирнова</div>
-                        <div class="student-year">1 курс, направление «Экономика»</div>
-                    </div>
-                </div>
-                <div class="stats">
-                    <div class="stat">
-                        <div class="stat-value">6</div>
-                        <div class="stat-label">Всего задач</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-value">4</div>
-                        <div class="stat-label">Выполнено</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-value" style="color: #e74c3c;">1</div>
-                        <div class="stat-label">Просрочено</div>
-                    </div>
-                </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" style="width: 66%"></div>
-                </div>
-                <button class="view-btn">📊 Посмотреть график аспиранта</button>
-            </div>
-
-            <!-- Карточка аспиранта 3 -->
-            <div class="student-card" onclick="alert('Открыть профиль Алексея Петрова')">
-                <div class="student-header">
-                    <div class="student-avatar">А</div>
-                    <div>
-                        <div class="student-name">Алексей Петров</div>
-                        <div class="student-year">3 курс, направление «Менеджмент»</div>
-                    </div>
-                </div>
-                <div class="stats">
-                    <div class="stat">
-                        <div class="stat-value">12</div>
-                        <div class="stat-label">Всего задач</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-value">10</div>
-                        <div class="stat-label">Выполнено</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-value" style="color: #27ae60;">0</div>
-                        <div class="stat-label">Просрочено</div>
-                    </div>
-                </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" style="width: 83%"></div>
-                </div>
-                <button class="view-btn">📊 Посмотреть график аспиранта</button>
+<div class="students-grid">
+    <!-- Иван Иванов -->
+    <div class="student-card">
+        <div class="student-header">
+            <div class="student-avatar">И</div>
+            <div>
+                <div class="student-name">Иван Иванов</div>
+                <div class="student-year">2 курс, направление «Менеджмент»</div>
             </div>
         </div>
+        <div class="stats">
+            <div class="stat"><div class="stat-value">8</div><div class="stat-label">Всего задач</div></div>
+            <div class="stat"><div class="stat-value">5</div><div class="stat-label">Выполнено</div></div>
+            <div class="stat"><div class="stat-value" style="color: #e74c3c;">2</div><div class="stat-label">Просрочено</div></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width: 62%"></div></div>
+        <a href="/student_chart/1" class="view-btn">📊 Посмотреть график аспиранта</a>
+    </div>
+
+    <!-- Мария Смирнова -->
+    <div class="student-card">
+        <div class="student-header">
+            <div class="student-avatar">М</div>
+            <div>
+                <div class="student-name">Мария Смирнова</div>
+                <div class="student-year">1 курс, направление «Экономика»</div>
+            </div>
+        </div>
+        <div class="stats">
+            <div class="stat"><div class="stat-value">6</div><div class="stat-label">Всего задач</div></div>
+            <div class="stat"><div class="stat-value">4</div><div class="stat-label">Выполнено</div></div>
+            <div class="stat"><div class="stat-value" style="color: #e74c3c;">1</div><div class="stat-label">Просрочено</div></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width: 66%"></div></div>
+        <a href="/student_chart/2" class="view-btn">📊 Посмотреть график аспиранта</a>
+    </div>
+
+    <!-- Алексей Петров -->
+    <div class="student-card">
+        <div class="student-header">
+            <div class="student-avatar">А</div>
+            <div>
+                <div class="student-name">Алексей Петров</div>
+                <div class="student-year">3 курс, направление «Менеджмент»</div>
+            </div>
+        </div>
+        <div class="stats">
+            <div class="stat"><div class="stat-value">12</div><div class="stat-label">Всего задач</div></div>
+            <div class="stat"><div class="stat-value">10</div><div class="stat-label">Выполнено</div></div>
+            <div class="stat"><div class="stat-value" style="color: #27ae60;">0</div><div class="stat-label">Просрочено</div></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width: 83%"></div></div>
+        <a href="/student_chart/4" class="view-btn">📊 Посмотреть график аспиранта</a>
+    </div>
+</div>
 
         <!-- Блок с уведомлениями -->
         <div style="margin-top: 30px;">
@@ -359,5 +342,52 @@
             </div>
         </div>
     </div>
+    
+    <!-- Гамбургер-меню -->
+<script>
+(function() {
+    const hamburger = document.getElementById('hamburgerBtn');
+    if (!hamburger) return;
+    
+    hamburger.addEventListener('click', function() {
+        const existingOverlay = document.getElementById('tempMenuOverlay');
+        if (existingOverlay) existingOverlay.remove();
+        
+        const menuHtml = `
+            <div id="tempMenuOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9998;"></div>
+            <div id="tempMenuSidebar" style="position:fixed; top:0; left:0; width:280px; height:100%; background:white; z-index:9999; box-shadow:2px 0 10px rgba(0,0,0,0.2);">
+                <div style="padding:20px; background:#2c3e50; color:white; display:flex; justify-content:space-between; align-items:center;">
+                    <h3 style="margin:0;">📚 Меню</h3>
+                    <span id="closeMenuBtn" style="font-size:28px; cursor:pointer;">&times;</span>
+                </div>
+                <a href="/chart" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📊 График аспиранта</a>
+                <a href="/supervisor" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">👨‍🏫 Научный руководитель</a>
+                <a href="/department" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📋 Заведующий кафедрой</a>
+                <a href="/admin" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">🏢 Руководитель центра</a>
+                <a href="/templates" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📄 Шаблоны документов</a>
+                <a href="/profile" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">👤 Мой профиль</a>
+                <a href="/supervisor_logs" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📋 Журнал изменений</a>
+                <div style="padding:20px; border-top:1px solid #eee; position:absolute; bottom:0; left:0; right:0;">
+                    <a href="/" style="display:block; width:100%; padding:12px; background:#e74c3c; color:white; text-align:center; text-decoration:none; border-radius:8px;">🏠 На главную</a>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', menuHtml);
+        
+        const overlay = document.getElementById('tempMenuOverlay');
+        const sidebar = document.getElementById('tempMenuSidebar');
+        const closeBtn = document.getElementById('closeMenuBtn');
+        
+        const closeMenu = () => {
+            overlay?.remove();
+            sidebar?.remove();
+        };
+        
+        overlay?.addEventListener('click', closeMenu);
+        closeBtn?.addEventListener('click', closeMenu);
+    });
+})();
+</script>
 </body>
 </html>

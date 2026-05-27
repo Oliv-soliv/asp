@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Шаблоны документов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+
+        .top-bar {
+            background: #2c3e50;
+            color: white;
+            padding: 10px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .hamburger {
+            font-size: 22px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: white;
+        }
+
+        .system-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .system-title span {
+            color: #3498db;
+        }
+
+        .back-btn {
+            background: #3498db;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #2980b9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .categories {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 10px 24px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .category-btn:hover {
+            background: #e9ecef;
+        }
+
+        .category-btn.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .template-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .template-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .template-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .template-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .template-description {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .template-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 11px;
+            color: #95a5a6;
+        }
+
+        .download-btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #2ecc71;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s;
+            width: 100%;
+            text-align: center;
+        }
+
+        .download-btn:hover {
+            background: #27ae60;
+        }
+
+        .edit-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #e9ecef;
+            border-radius: 20px;
+            font-size: 10px;
+            color: #2c3e50;
+            margin-left: 10px;
+        }
+
+        /* Модальное окно для администратора */
+        .admin-panel {
+            margin-top: 40px;
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .admin-header h3 {
+            color: #2c3e50;
+        }
+
+        .admin-badge {
+            background: #e74c3c;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        .add-template-btn {
+            padding: 8px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .template-form {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .template-form input,
+        .template-form select,
+        .template-form textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .save-btn {
+            padding: 10px 20px;
+            background: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .cancel-btn {
+            padding: 10px 20px;
+            background: #95a5a6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="logo-area">
+            <button class="hamburger" id="hamburgerBtn">☰</button>
+            <div class="system-title">Маршрутизатор <span>аспиранта</span></div>
+        </div>
+        <a href="/" class="back-btn">← На главную</a>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>📄 Шаблоны документов</h1>
+            <p>Скачайте необходимые формы и образцы для выполнения учебных и научных задач</p>
+        </div>
+
+        <div class="categories">
+            <button class="category-btn active" data-category="all">Все</button>
+            <button class="category-btn" data-category="educational">🎓 Образовательные</button>
+            <button class="category-btn" data-category="scientific">🔬 Научные</button>
+            <button class="category-btn" data-category="organizational">📋 Организационные</button>
+        </div>
+
+        <div class="templates-grid" id="templatesGrid">
+            <!-- Шаблоны будут загружены через JavaScript -->
+        </div>
+    </div>
+
+    <script>
+    // Данные шаблонов (имитация базы данных)
+    let templates = [
+        {
+            id: 1,
+            title: "Титульный лист для отчёта",
+            description: "Оформление отчёта о практике (форма по ГОСТ)",
+            category: "educational",
+            icon: "📋",
+            link: "/files/title_page.docx"
+        },
+        {
+            id: 2,
+            title: "Заявление на кандидатский экзамен",
+            description: "Форма заявления для допуска к сдаче кандидатского минимума",
+            category: "organizational",
+            icon: "📝",
+            link: "/files/application.docx"
+        },
+        {
+            id: 3,
+            title: "Методические указания ВАК",
+            description: "Требования к оформлению научных статей",
+            category: "scientific",
+            icon: "📖",
+            link: "/files/vak_requirements.pdf"
+        },
+        {
+            id: 4,
+            title: "Шаблон отзыва научного руководителя",
+            description: "Форма для заполнения характеристики на аспиранта",
+            category: "organizational",
+            icon: "✍️",
+            link: "/files/review_form.docx"
+        },
+        {
+            id: 5,
+            title: "План-график подготовки диссертации",
+            description: "Индивидуальный план работы аспиранта",
+            category: "educational",
+            icon: "📅",
+            link: "/files/individual_plan.xlsx"
+        }
+    ];
+
+    let currentCategory = 'all';
+    let isAdmin = true;  // Для демонстрации
+
+    function renderTemplates() {
+        const grid = document.getElementById('templatesGrid');
+        if (!grid) return;
+
+        let filtered = templates;
+        if (currentCategory !== 'all') {
+            filtered = templates.filter(t => t.category === currentCategory);
+        }
+
+        if (filtered.length === 0) {
+            grid.innerHTML = '<div style="text-align: center; padding: 60px; color: #7f8c8d;">📭 Нет шаблонов в этой категории</div>';
+            return;
+        }
+
+        grid.innerHTML = filtered.map(template => `
+            <div class="template-card" data-id="${template.id}">
+                <div class="template-icon">${template.icon}</div>
+                <div class="template-title">
+                    ${template.title}
+                    ${isAdmin ? `<span class="edit-badge" onclick="editTemplate(${template.id})">✏️</span>` : ''}
+                </div>
+                <div class="template-description">${template.description}</div>
+                <div class="template-meta">
+                    <span>📁 ${getCategoryName(template.category)}</span>
+                    <span>📄 ${getFileExtension(template.link)}</span>
+                </div>
+                <a href="${template.link}" class="download-btn" download>⬇️ Скачать шаблон</a>
+            </div>
+        `).join('');
+    }
+
+    function getCategoryName(category) {
+        const names = {
+            educational: 'Образовательный',
+            scientific: 'Научный',
+            organizational: 'Организационный'
+        };
+        return names[category] || category;
+    }
+
+    function getFileExtension(link) {
+        const ext = link.split('.').pop();
+        return ext.toUpperCase();
+    }
+
+    // Категории
+    const categoryBtns = document.querySelectorAll('.category-btn');
+    categoryBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            categoryBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentCategory = btn.getAttribute('data-category');
+            renderTemplates();
+        });
+    });
+
+    // Панель администратора
+    const adminPanel = document.getElementById('adminPanel');
+    if (adminPanel && isAdmin) {
+        adminPanel.style.display = 'block';
+    }
+
+
+    function getIconByCategory(category) {
+        const icons = {
+            educational: '📚',
+            scientific: '🔬',
+            organizational: '📋'
+        };
+        return icons[category] || '📄';
+    }
+
+    function editTemplate(id) {
+        const template = templates.find(t => t.id === id);
+        if (!template) return;
+
+        const newTitle = prompt('Новое название:', template.title);
+        if (newTitle) template.title = newTitle;
+        
+        const newDesc = prompt('Новое описание:', template.description);
+        if (newDesc) template.description = newDesc;
+
+        renderTemplates();
+        alert('✅ Шаблон обновлён!');
+    }
+</script>
+
+<!-- Гамбургер-меню -->
+<script>
+(function() {
+    const hamburger = document.getElementById('hamburgerBtn');
+    if (!hamburger) return;
+    
+    hamburger.addEventListener('click', function() {
+        const existingOverlay = document.getElementById('tempMenuOverlay');
+        if (existingOverlay) existingOverlay.remove();
+        
+        const menuHtml = `
+            <div id="tempMenuOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9998;"></div>
+            <div id="tempMenuSidebar" style="position:fixed; top:0; left:0; width:280px; height:100%; background:white; z-index:9999; box-shadow:2px 0 10px rgba(0,0,0,0.2);">
+                <div style="padding:20px; background:#2c3e50; color:white; display:flex; justify-content:space-between; align-items:center;">
+                    <h3 style="margin:0;">📚 Меню</h3>
+                    <span id="closeMenuBtn" style="font-size:28px; cursor:pointer;">&times;</span>
+                </div>
+                <a href="/chart" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📊 График аспиранта</a>
+                <a href="/supervisor" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">👨‍🏫 Научный руководитель</a>
+                <a href="/department" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📋 Заведующий кафедрой</a>
+                <a href="/admin" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">🏢 Руководитель центра</a>
+                <a href="/templates" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📄 Шаблоны документов</a>
+                <a href="/profile" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">👤 Мой профиль</a>
+                <a href="/supervisor_logs" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📋 Журнал изменений</a>
+                <div style="padding:20px; border-top:1px solid #eee; position:absolute; bottom:0; left:0; right:0;">
+                    <a href="/" style="display:block; width:100%; padding:12px; background:#e74c3c; color:white; text-align:center; text-decoration:none; border-radius:8px;">🏠 На главную</a>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', menuHtml);
+        
+        const overlay = document.getElementById('tempMenuOverlay');
+        const sidebar = document.getElementById('tempMenuSidebar');
+        const closeBtn = document.getElementById('closeMenuBtn');
+        
+        const closeMenu = () => {
+            overlay?.remove();
+            sidebar?.remove();
+        };
+        
+        overlay?.addEventListener('click', closeMenu);
+        closeBtn?.addEventListener('click', closeMenu);
+    });
+})();
+</script>
+</body>
+</html>

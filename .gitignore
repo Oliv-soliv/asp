@@ -1,5 +1,10 @@
-venv/ 
-__pycache__/ 
-*.pyc 
-instance/ 
-*.db 
+venv/
+__pycache__/
+*.pyc
+instance/
+*.db
+.env
+.DS_Store
+*.log
+*.sqlite
+*.sqlite3

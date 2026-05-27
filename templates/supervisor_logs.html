@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Журнал изменений</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+
+        .top-bar {
+            background: #2c3e50;
+            color: white;
+            padding: 10px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .system-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .system-title span {
+            color: #3498db;
+        }
+
+        .back-btn {
+            background: #3498db;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-btn:hover {
+            background: #2980b9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .student-selector {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .student-selector label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .student-select {
+            padding: 10px 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+            min-width: 200px;
+            cursor: pointer;
+        }
+
+        .logs-table {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            width: 100%;
+        }
+
+        .logs-table th,
+        .logs-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .logs-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .logs-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .log-completed {
+            color: #2ecc71;
+            font-weight: 600;
+        }
+
+        .empty-logs {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 16px;
+            color: #7f8c8d;
+        }
+
+        @media (max-width: 768px) {
+            .logs-table th, .logs-table td {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="logo-area">
+            <button class="hamburger" id="hamburgerBtn">☰</button>
+            <div class="system-title">Маршрутизатор <span>аспиранта</span></div>
+        </div>
+        <a href="/" class="back-btn">← На главную</a>
+    </div>
+
+    <div class="container">
+        <h1>📋 Журнал изменений задач</h1>
+        <div class="subtitle">Фиксация всех выполненных задач с датой и временем</div>
+
+        <div class="student-selector">
+            <label>👨‍🎓 Выберите аспиранта:</label>
+            <select id="studentSelect" class="student-select">
+                <option value="">-- Выберите аспиранта --</option>
+                <option value="ivan">Иван Иванов</option>
+                <option value="maria">Мария Смирнова</option>
+                <option value="alexey">Алексей Петров</option>
+            </select>
+        </div>
+
+        <div id="logsContainer">
+            <div class="empty-logs">📭 Выберите аспиранта, чтобы посмотреть журнал изменений</div>
+        </div>
+    </div>
+
+    <script>
+        // Демо-данные журнала изменений
+        const logsData = {
+            ivan: [
+                { task: "Сдать зачёт по педагогике", action: "completed", date: "10.01.2025", time: "14:30:22" },
+                { task: "Написать статью в ВАК", action: "completed", date: "15.03.2025", time: "09:15:47" },
+                { task: "Сдать отчёт за семестр", action: "overdue", date: "10.05.2025", time: "23:59:59" }
+            ],
+            maria: [
+                { task: "Сдать отчёт за семестр", action: "completed", date: "05.12.2024", time: "16:20:10" },
+                { task: "Подготовить презентацию", action: "completed", date: "20.02.2025", time: "11:45:33" },
+                { task: "Пройти кандидатский экзамен", action: "completed", date: "01.04.2025", time: "10:00:00" }
+            ],
+            alexey: [
+                { task: "Пройти предзащиту", action: "completed", date: "01.09.2024", time: "13:00:00" },
+                { task: "Получить допуск", action: "completed", date: "25.01.2025", time: "10:30:18" }
+            ]
+        };
+
+        // Функция для отображения логов
+        function displayLogs(studentId) {
+            const container = document.getElementById('logsContainer');
+            const logs = logsData[studentId];
+
+            if (!logs || logs.length === 0) {
+                container.innerHTML = '<div class="empty-logs">📭 Записей в журнале пока нет</div>';
+                return;
+            }
+
+            let actionClass = '';
+            let actionText = '';
+
+            container.innerHTML = `
+                <table class="logs-table">
+                    <thead>
+                        <tr><th>Задача</th><th>Действие</th><th>Дата</th><th>Время</th></tr>
+                    </thead>
+                    <tbody>
+                        ${logs.map(log => {
+                            if (log.action === 'completed') {
+                                actionClass = 'log-completed';
+                                actionText = '✅ Выполнено';
+                            } else if (log.action === 'created') {
+                                actionClass = 'log-created';
+                                actionText = '➕ Создано';
+                            } else {
+                                actionClass = 'log-deleted';
+                                actionText = '⚠️ Просрочено';
+                            }
+                            return `
+                                <tr>
+                                    <td>${log.task}</td>
+                                    <td class="${actionClass}">${actionText}</td>
+                                    <td>${log.date}</td>
+                                    <td>${log.time}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Обработчик выбора аспиранта
+        const studentSelect = document.getElementById('studentSelect');
+        studentSelect.addEventListener('change', (e) => {
+            if (e.target.value) {
+                displayLogs(e.target.value);
+            } else {
+                document.getElementById('logsContainer').innerHTML = '<div class="empty-logs">📭 Выберите аспиранта, чтобы посмотреть журнал изменений</div>';
+            }
+        });
+    </script>
+    <!-- Гамбургер-меню -->
+<script>
+(function() {
+    const hamburger = document.getElementById('hamburgerBtn');
+    if (!hamburger) return;
+    
+    hamburger.addEventListener('click', function() {
+        const existingOverlay = document.getElementById('tempMenuOverlay');
+        if (existingOverlay) existingOverlay.remove();
+        
+        const menuHtml = `
+            <div id="tempMenuOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9998;"></div>
+            <div id="tempMenuSidebar" style="position:fixed; top:0; left:0; width:280px; height:100%; background:white; z-index:9999; box-shadow:2px 0 10px rgba(0,0,0,0.2);">
+                <div style="padding:20px; background:#2c3e50; color:white; display:flex; justify-content:space-between; align-items:center;">
+                    <h3 style="margin:0;">📚 Меню</h3>
+                    <span id="closeMenuBtn" style="font-size:28px; cursor:pointer;">&times;</span>
+                </div>
+                <a href="/chart" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📊 График аспиранта</a>
+                <a href="/supervisor" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">👨‍🏫 Научный руководитель</a>
+                <a href="/department" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📋 Заведующий кафедрой</a>
+                <a href="/admin" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">🏢 Руководитель центра</a>
+                <a href="/templates" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📄 Шаблоны документов</a>
+                <a href="/profile" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">👤 Мой профиль</a>
+                <a href="/supervisor_logs" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📋 Журнал изменений</a>
+                <div style="padding:20px; border-top:1px solid #eee; position:absolute; bottom:0; left:0; right:0;">
+                    <a href="/" style="display:block; width:100%; padding:12px; background:#e74c3c; color:white; text-align:center; text-decoration:none; border-radius:8px;">🏠 На главную</a>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', menuHtml);
+        
+        const overlay = document.getElementById('tempMenuOverlay');
+        const sidebar = document.getElementById('tempMenuSidebar');
+        const closeBtn = document.getElementById('closeMenuBtn');
+        
+        const closeMenu = () => {
+            overlay?.remove();
+            sidebar?.remove();
+        };
+        
+        overlay?.addEventListener('click', closeMenu);
+        closeBtn?.addEventListener('click', closeMenu);
+    });
+})();
+</script>
+</body>
+</html>

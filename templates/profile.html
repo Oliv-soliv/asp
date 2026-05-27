@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Мой профиль</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+
+        .top-bar {
+            background: #2c3e50;
+            color: white;
+            padding: 10px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .hamburger {
+            font-size: 22px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: white;
+        }
+
+        .system-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .system-title span {
+            color: #3498db;
+        }
+
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notifications {
+            position: relative;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .notifications .badge {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background: #e74c3c;
+            color: white;
+            font-size: 10px;
+            border-radius: 10px;
+            padding: 2px 6px;
+        }
+
+        .profile-icon {
+            cursor: pointer;
+            font-size: 22px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        /* Профиль */
+        .profile-header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .profile-avatar-large {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .profile-role {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #e9ecef;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .profile-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+
+        .detail-item span:first-child {
+            font-weight: 600;
+            color: #2c3e50;
+            width: 100px;
+        }
+
+        /* Карточки статистики */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        /* Прогресс-бар */
+        .progress-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .progress-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #3498db);
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+
+        /* Последние активности */
+        .activity-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .activity-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .activity-icon {
+            font-size: 20px;
+            width: 35px;
+        }
+
+        .activity-text {
+            flex: 1;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        .activity-date {
+            font-size: 11px;
+            color: #95a5a6;
+        }
+
+        .edit-btn {
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+
+        .edit-btn:hover {
+            background: #2980b9;
+        }
+
+        /* Модальное окно редактирования */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 10001;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            width: 450px;
+            max-width: 90%;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* Достижения */
+        .achievements-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .achievement-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 5px;
+            background: #f8f9fa;
+            border-radius: 16px;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: 1px solid #e9ecef;
+        }
+
+        .achievement-badge:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .achievement-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .achievement-name {
+            font-size: 11px;
+            font-weight: 600;
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .achievement-desc {
+            font-size: 9px;
+            color: #7f8c8d;
+            text-align: center;
+            margin-top: 4px;
+        }
+
+        .achievement-locked {
+            filter: grayscale(0.6);
+            opacity: 0.5;
+        }
+
+        .achievement-unlocked {
+            filter: none;
+            opacity: 1;
+            background: linear-gradient(135deg, #fff, #f8f9fa);
+            border: 1px solid #f39c12;
+        }
+
+        @media (max-width: 600px) {
+            .achievements-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="logo-area">
+            <button class="hamburger" id="hamburgerBtn">☰</button>
+            <div class="system-title">Маршрутизатор <span>аспиранта</span></div>
+        </div>
+        <div class="user-area">
+            <div class="notifications" id="notificationsBtn">
+                🔔 <span class="badge" id="notifCount">3</span>
+            </div>
+            <div class="profile-icon" id="profileBtn">👤</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Шапка профиля -->
+        <div class="profile-header">
+            <div class="profile-avatar-large" id="avatarInitials">И</div>
+            <div class="profile-info">
+                <div class="profile-name" id="profileName">Иван Иванов</div>
+                <div class="profile-role">🎓 Аспирант 2 курса</div>
+                <div class="profile-details">
+                    <div class="detail-item"><span>Группа:</span> <span id="profileGroup">МН-1</span></div>
+                    <div class="detail-item"><span>Специальность:</span> <span id="profileSpecialty">Менеджмент</span></div>
+                    <div class="detail-item"><span>Научный руководитель:</span> <span id="profileSupervisor">Профессор Петров А.С.</span></div>
+                    <div class="detail-item"><span>Семестр:</span> <span id="profileSemester">3 семестр</span></div>
+                    <div class="detail-item"><span>Начало обучения:</span> <span id="profileStartDate">01.09.2024</span></div>
+                    <div class="detail-item"><span>Окончание:</span> <span id="profileEndDate">31.08.2027</span></div>
+                </div>
+                <button class="edit-btn" id="editProfileBtn">✏️ Редактировать профиль</button>
+            </div>
+        </div>
+
+        <!-- Статистика -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-number" id="statTotal">12</div>
+                <div class="stat-label">Всего задач</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statCompleted">7</div>
+                <div class="stat-label">Выполнено</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statOverdue">2</div>
+                <div class="stat-label">Просрочено</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statProgress">58</div>
+                <div class="stat-label">Процент выполнения</div>
+            </div>
+        </div>
+
+        <!-- Прогресс обучения -->
+        <div class="progress-card">
+            <div class="progress-title">🎯 Прогресс обучения</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 58%;"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #7f8c8d;">
+                <span>Начало</span>
+                <span>1 семестр</span>
+                <span>2 семестр</span>
+                <span>3 семестр</span>
+                <span>4 семестр</span>
+                <span>Защита</span>
+            </div>
+        </div>
+
+        <!-- Последние активности -->
+        <div class="activity-card">
+            <div class="activity-title">📋 Последние активности</div>
+            <div id="activityList">
+                <div class="activity-item">
+                    <div class="activity-icon">✅</div>
+                    <div class="activity-text">Выполнена задача: Сдать зачёт по педагогике</div>
+                    <div class="activity-date">10.01.2025</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">📄</div>
+                    <div class="activity-text">Добавлена задача: Написать статью в ВАК</div>
+                    <div class="activity-date">15.03.2025</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">⚠️</div>
+                    <div class="activity-text">Просрочена задача: Сдать отчёт за семестр</div>
+                    <div class="activity-date">10.05.2025</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">🔔</div>
+                    <div class="activity-text">Напоминание: Кандидатский экзамен через 15 дней</div>
+                    <div class="activity-date">19.05.2025</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Достижения -->
+        <div class="achievements-card">
+            <div class="activity-title" style="display: flex; align-items: center; gap: 10px;">
+                🏆 Достижения <span style="font-size: 12px; color: #7f8c8d; font-weight: normal;">(зарабатываются за активность)</span>
+            </div>
+            <div class="achievements-grid" id="achievementsList">
+                <!-- Ачивки будут подгружаться через JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 20px;">✏️ Редактирование профиля</h3>
+            <input type="text" id="editName" placeholder="ФИО">
+            <input type="text" id="editGroup" placeholder="Группа">
+            <input type="text" id="editSpecialty" placeholder="Специальность">
+            <input type="text" id="editSupervisor" placeholder="Научный руководитель">
+            <select id="editSemester" style="width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 8px;">
+                <option value="1 семестр">1 семестр</option>
+                <option value="2 семестр">2 семестр</option>
+                <option value="3 семестр">3 семестр</option>
+                <option value="4 семестр">4 семестр</option>
+                <option value="5 семестр">5 семестр</option>
+            </select>
+            <div class="modal-buttons">
+                <button id="saveProfileBtn" style="padding: 8px 20px; background: #2ecc71; color: white; border: none; border-radius: 8px;">Сохранить</button>
+                <button id="cancelModalBtn" style="padding: 8px 20px; background: #95a5a6; color: white; border: none; border-radius: 8px;">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== ДАННЫЕ ПРОФИЛЯ (хранятся в localStorage) =====
+        let profileData = {
+            name: "Иван Иванов",
+            group: "МН-1",
+            specialty: "Менеджмент",
+            supervisor: "Профессор Петров А.С.",
+            semester: "3 семестр",
+            startDate: "01.09.2024",
+            endDate: "31.08.2027"
+        };
+
+        // Загрузка сохранённого профиля
+        function loadProfile() {
+            const saved = localStorage.getItem('aspirant_profile');
+            if (saved) {
+                try {
+                    profileData = JSON.parse(saved);
+                } catch(e) {}
+            }
+            updateProfileUI();
+        }
+
+        // Сохранение профиля
+        function saveProfile() {
+            localStorage.setItem('aspirant_profile', JSON.stringify(profileData));
+            updateProfileUI();
+        }
+
+        // Обновление интерфейса
+        function updateProfileUI() {
+            document.getElementById('profileName').textContent = profileData.name;
+            document.getElementById('profileGroup').textContent = profileData.group;
+            document.getElementById('profileSpecialty').textContent = profileData.specialty;
+            document.getElementById('profileSupervisor').textContent = profileData.supervisor;
+            document.getElementById('profileSemester').textContent = profileData.semester;
+            document.getElementById('profileStartDate').textContent = profileData.startDate;
+            document.getElementById('profileEndDate').textContent = profileData.endDate;
+            
+            const initial = profileData.name.charAt(0);
+            document.getElementById('avatarInitials').textContent = initial;
+        }
+
+        // Статистика (берётся из localStorage или по умолчанию)
+        let statsData = {
+            total: 12,
+            completed: 7,
+            overdue: 2
+        };
+
+        function loadStats() {
+            const saved = localStorage.getItem('aspirant_stats');
+            if (saved) {
+                try {
+                    statsData = JSON.parse(saved);
+                } catch(e) {}
+            }
+            updateStatsUI();
+        }
+
+        function updateStatsUI() {
+            document.getElementById('statTotal').textContent = statsData.total;
+            document.getElementById('statCompleted').textContent = statsData.completed;
+            document.getElementById('statOverdue').textContent = statsData.overdue;
+            const percent = statsData.total > 0 ? Math.round(statsData.completed / statsData.total * 100) : 0;
+            document.getElementById('statProgress').textContent = percent;
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+
+        // Модальное окно редактирования
+        const modal = document.getElementById('editModal');
+        
+        document.getElementById('editProfileBtn')?.addEventListener('click', () => {
+            document.getElementById('editName').value = profileData.name;
+            document.getElementById('editGroup').value = profileData.group;
+            document.getElementById('editSpecialty').value = profileData.specialty;
+            document.getElementById('editSupervisor').value = profileData.supervisor;
+            document.getElementById('editSemester').value = profileData.semester;
+            modal.style.display = 'flex';
+        });
+
+        document.getElementById('saveProfileBtn')?.addEventListener('click', () => {
+            profileData.name = document.getElementById('editName').value;
+            profileData.group = document.getElementById('editGroup').value;
+            profileData.specialty = document.getElementById('editSpecialty').value;
+            profileData.supervisor = document.getElementById('editSupervisor').value;
+            profileData.semester = document.getElementById('editSemester').value;
+            saveProfile();
+            modal.style.display = 'none';
+            showToast('✅ Профиль обновлён', 'Ваши данные сохранены', 'success');
+        });
+
+        document.getElementById('cancelModalBtn')?.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        modal?.addEventListener('click', (e) => {
+            if (e.target === modal) modal.style.display = 'none';
+        });
+
+        // ===== СИСТЕМА УВЕДОМЛЕНИЙ ===== (упрощённая версия для профиля)
+        let notificationsList = [
+            { id: 1, title: "⚠️ Просрочена задача", message: "Сдать отчёт за семестр", type: "error", date: "10.05.2025", isRead: false },
+            { id: 2, title: "📝 Напоминание", message: "Кандидатский экзамен через 15 дней", type: "warning", date: "19.05.2025", isRead: false }
+        ];
+        let unreadCount = notificationsList.filter(n => !n.isRead).length;
+
+        function updateNotificationBadge() {
+            const badge = document.getElementById('notifCount');
+            if (badge) {
+                badge.textContent = unreadCount;
+                badge.style.display = unreadCount > 0 ? 'inline-block' : 'none';
+            }
+        }
+
+        function showToast(title, message, type = 'info') {
+            const colors = {
+                success: { bg: '#d4edda', border: '#2ecc71', icon: '✅' },
+                error: { bg: '#f8d7da', border: '#e74c3c', icon: '❌' },
+                warning: { bg: '#fff3cd', border: '#f39c12', icon: '⚠️' },
+                info: { bg: '#d1ecf1', border: '#3498db', icon: 'ℹ️' }
+            };
+            const style = colors[type] || colors.info;
+            
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed; bottom: 20px; right: 20px; z-index: 10000;
+                background: ${style.bg}; border-left: 4px solid ${style.border};
+                border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+                animation: slideInRight 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            `;
+            toast.innerHTML = `<div style="font-size: 20px;">${style.icon}</div><div><strong>${title}</strong><br>${message}</div>`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function openNotificationsCenter() {
+            let msg = '📋 Уведомления:\n';
+            notificationsList.forEach(n => {
+                msg += `\n${n.isRead ? '✓' : '●'} ${n.title}: ${n.message}`;
+            });
+            alert(msg);
+        }
+
+        updateNotificationBadge();
+
+        const notifBell = document.getElementById('notificationsBtn');
+        if (notifBell) {
+            notifBell.addEventListener('click', () => {
+                notificationsList.forEach(n => n.isRead = true);
+                unreadCount = 0;
+                updateNotificationBadge();
+                openNotificationsCenter();
+            });
+        }
+
+        // Переход на страницу графика при клике на иконку профиля
+        const profileBtn = document.getElementById('profileBtn');
+        if (profileBtn) {
+            profileBtn.addEventListener('click', () => {
+                window.location.href = '/chart';
+            });
+        }
+
+        // ===== ГАМБУРГЕР-МЕНЮ =====
+        const hamburger = document.getElementById('hamburgerBtn');
+        if (hamburger) {
+            hamburger.addEventListener('click', () => {
+                const menuHtml = `
+                    <div id="tempMenuOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9998;"></div>
+                    <div id="tempMenuSidebar" style="position:fixed; top:0; left:0; width:280px; height:100%; background:white; z-index:9999; box-shadow:2px 0 10px rgba(0,0,0,0.2);">
+                        <div style="padding:20px; background:#2c3e50; color:white;"><h3 style="margin:0;">📚 Меню</h3></div>
+                        <a href="/chart" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📊 График траектории</a>
+                        <a href="/templates" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📄 Шаблоны документов</a>
+                        <a href="/supervisor" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">👨‍🏫 Для руководителя</a>
+                        <a href="/admin" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">🔧 Администратор</a>
+                        <a href="/profile" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; background:#e9ecef; border-bottom:1px solid #eee;">👤 Мой профиль</a>
+                        <div style="padding:20px; border-top:1px solid #eee; position:absolute; bottom:0; left:0; right:0;">
+                            <a href="/" style="display:block; width:100%; padding:12px; background:#e74c3c; color:white; text-align:center; text-decoration:none; border-radius:8px;">🚪 Выйти</a>
+                        </div>
+                    </div>
+                `;
+                document.body.insertAdjacentHTML('beforeend', menuHtml);
+                const closeMenu = () => {
+                    document.getElementById('tempMenuOverlay')?.remove();
+                    document.getElementById('tempMenuSidebar')?.remove();
+                };
+                document.getElementById('tempMenuOverlay')?.addEventListener('click', closeMenu);
+            });
+        }
+
+        // Анимация
+        const style = document.createElement('style');
+        style.textContent = `@keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }`;
+        document.head.appendChild(style);
+
+        // Инициализация
+        loadProfile();
+        loadStats();
+
+        // ===== СИСТЕМА ДОСТИЖЕНИЙ (АЧИВОК) =====
+        let achievements = [
+            { id: 1, name: "🌱 Первый раз в аспирокурс", desc: "Зачислен в аспирантуру", icon: "🌱", unlocked: true },
+            { id: 2, name: "👨‍🏫 Мой научрук", desc: "Выбрать научного руководителя", icon: "👨‍🏫", unlocked: false },
+            { id: 3, name: "⚡ Флэш", desc: "Выполнить задачу за день до дедлайна", icon: "⚡", unlocked: false },
+            { id: 4, name: "🔟 Ты — 10 из 10", desc: "Выполнить 10 задач", icon: "🔟", unlocked: false },
+            { id: 5, name: "📚 Главный кандидат", desc: "Сдать кандидатский экзамен", icon: "📚", unlocked: false },
+            { id: 6, name: "✍️ Писатель", desc: "Опубликовать первую статью", icon: "✍️", unlocked: false },
+            { id: 7, name: "🎤 Собрал людей вокруг себя", desc: "Выступить на конференции", icon: "🎤", unlocked: false },
+            { id: 8, name: "🛡️ Стальной учёный", desc: "Защитить диссертацию", icon: "🛡️", unlocked: false },
+            { id: 9, name: "⏰ Гений тайм-менеджмента", desc: "Выполнить все задачи вовремя", icon: "⏰", unlocked: false }
+        ];
+
+        function loadAchievements() {
+            const saved = localStorage.getItem('aspirant_achievements');
+            if (saved) {
+                try {
+                    achievements = JSON.parse(saved);
+                } catch(e) {}
+            }
+            renderAchievements();
+        }
+
+        function renderAchievements() {
+            const container = document.getElementById('achievementsList');
+            if (!container) return;
+            
+            container.innerHTML = achievements.map(ach => `
+                <div class="achievement-badge ${ach.unlocked ? 'achievement-unlocked' : 'achievement-locked'}" 
+                     onclick="alert('🏆 ${ach.name}\\n${ach.desc}\\n${ach.unlocked ? '✓ Получено!' : '🔒 Ещё не получено'}')">
+                    <div class="achievement-icon">${ach.icon}</div>
+                    <div class="achievement-name">${ach.name}</div>
+                    <div class="achievement-desc">${ach.desc}</div>
+                </div>
+            `).join('');
+        }
+
+        function checkAchievements(stats) {
+            let updated = false;
+            
+            // Мой научрук (выбор научного руководителя)
+            if (!achievements.find(a => a.id === 2).unlocked && stats.supervisor_selected) {
+                achievements.find(a => a.id === 2).unlocked = true;
+                updated = true;
+                showToast('🎉 Новое достижение!', 'Вы получили ачивку "Мой научрук"', 'success');
+            }
+            
+            // Флэш (выполнить задачу за день до дедлайна)
+            if (!achievements.find(a => a.id === 3).unlocked && stats.flash_count > 0) {
+                achievements.find(a => a.id === 3).unlocked = true;
+                updated = true;
+                showToast('🎉 Новое достижение!', 'Вы получили ачивку "Флэш"', 'success');
+            }
+            
+            // Ты — 10 из 10
+            if (!achievements.find(a => a.id === 4).unlocked && stats.completed_tasks >= 10) {
+                achievements.find(a => a.id === 4).unlocked = true;
+                updated = true;
+                showToast('🎉 Новое достижение!', 'Вы получили ачивку "Ты — 10 из 10"', 'success');
+            }
+            
+            // Главный кандидат
+            if (!achievements.find(a => a.id === 5).unlocked && stats.candidate_exam_passed) {
+                achievements.find(a => a.id === 5).unlocked = true;
+                updated = true;
+                showToast('🎉 Новое достижение!', 'Вы получили ачивку "Главный кандидат"', 'success');
+            }
+            
+            // Писатель
+            if (!achievements.find(a => a.id === 6).unlocked && stats.first_article_published) {
+                achievements.find(a => a.id === 6).unlocked = true;
+                updated = true;
+                showToast('🎉 Новое достижение!', 'Вы получили ачивку "Писатель"', 'success');
+            }
+            
+            // Собрал людей вокруг себя
+            if (!achievements.find(a => a.id === 7).unlocked && stats.first_conference_done) {
+                achievements.find(a => a.id === 7).unlocked = true;
+                updated = true;
+                showToast('🎉 Новое достижение!', 'Вы получили ачивку "Собрал людей вокруг себя"', 'success');
+            }
+            
+            // Стальной учёный
+            if (!achievements.find(a => a.id === 8).unlocked && stats.defense_done) {
+                achievements.find(a => a.id === 8).unlocked = true;
+                updated = true;
+                showToast('🎉 Новое достижение!', 'Вы получили ачивку "Стальной учёный"', 'success');
+            }
+            
+            // Гений тайм-менеджмента
+            if (!achievements.find(a => a.id === 9).unlocked && stats.overdue_tasks === 0 && stats.completed_tasks > 0) {
+                achievements.find(a => a.id === 9).unlocked = true;
+                updated = true;
+                showToast('🎉 Новое достижение!', 'Вы получили ачивку "Гений тайм-менеджмента"', 'success');
+            }
+            
+            if (updated) {
+                localStorage.setItem('aspirant_achievements', JSON.stringify(achievements));
+                renderAchievements();
+            }
+        }
+
+        // Загружаем ачивки
+        loadAchievements();
+        
+        // Проверяем ачивки на основе текущей статистики (демо-режим)
+        setTimeout(() => {
+            checkAchievements({
+                completed_tasks: statsData.completed,
+                overdue_tasks: statsData.overdue,
+                supervisor_selected: true,  // для демо
+                flash_count: 1,             // для демо
+                candidate_exam_passed: false,
+                first_article_published: false,
+                first_conference_done: false,
+                defense_done: false
+            });
+        }, 100);
+
+        console.log('✅ Страница профиля готова!');
+    </script>
+    <!-- Гамбургер-меню -->
+    <script>
+    (function() {
+        const hamburger = document.getElementById('hamburgerBtn');
+        if (!hamburger) return;
+        
+        hamburger.addEventListener('click', function() {
+            const existingOverlay = document.getElementById('tempMenuOverlay');
+            if (existingOverlay) existingOverlay.remove();
+            
+            const menuHtml = `
+                <div id="tempMenuOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9998;"></div>
+                <div id="tempMenuSidebar" style="position:fixed; top:0; left:0; width:280px; height:100%; background:white; z-index:9999; box-shadow:2px 0 10px rgba(0,0,0,0.2);">
+                    <div style="padding:20px; background:#2c3e50; color:white; display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="margin:0;">📚 Меню</h3>
+                        <span id="closeMenuBtn" style="font-size:28px; cursor:pointer;">&times;</span>
+                    </div>
+                    <a href="/chart" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📊 График аспиранта</a>
+                    <a href="/supervisor" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">👨‍🏫 Научный руководитель</a>
+                    <a href="/department" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📋 Заведующий кафедрой</a>
+                    <a href="/admin" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">🏢 Руководитель центра</a>
+                    <a href="/templates" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📄 Шаблоны документов</a>
+                    <a href="/profile" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">👤 Мой профиль</a>
+                    <a href="/supervisor_logs" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📋 Журнал изменений</a>
+                    <div style="padding:20px; border-top:1px solid #eee; position:absolute; bottom:0; left:0; right:0;">
+                        <a href="/" style="display:block; width:100%; padding:12px; background:#e74c3c; color:white; text-align:center; text-decoration:none; border-radius:8px;">🏠 На главную</a>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', menuHtml);
+            
+            const overlay = document.getElementById('tempMenuOverlay');
+            const sidebar = document.getElementById('tempMenuSidebar');
+            const closeBtn = document.getElementById('closeMenuBtn');
+            
+            const closeMenu = () => {
+                overlay?.remove();
+                sidebar?.remove();
+            };
+            
+            overlay?.addEventListener('click', closeMenu);
+            closeBtn?.addEventListener('click', closeMenu);
+        });
+    })();
+    </script>
+</body>
+</html>

@@ -178,18 +178,6 @@
             cursor: not-allowed;
         }
 
-        .add-task-btn {
-            margin: 15px;
-            padding: 10px;
-            background: #3498db;
-            color: white;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 13px;
-            flex-shrink: 0;
-        }
-
         .content-area {
             flex: 1;
             display: flex;
@@ -212,6 +200,12 @@
             opacity: 0.08;
             pointer-events: none;
             z-index: 0;
+        }
+
+        .calendar-wrapper {
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
         }
 
         .spacer {
@@ -422,6 +416,115 @@
             background: #3498db;
             color: white;
         }
+
+        /* Календарь */
+        .calendar-container {
+            background: white;
+            border-radius: 16px;
+            padding: 12px;
+            margin: 15px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .calendar-nav {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 2px 10px;
+            border-radius: 30px;
+            transition: 0.2s;
+        }
+        .calendar-nav:hover {
+            background: #e9ecef;
+        }
+        .calendar-month {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: 600;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+        }
+        .calendar-day {
+            aspect-ratio: 1.2 / 0.6;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 2px;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+        .calendar-day:hover {
+            background: #e9ecef;
+            transform: scale(1.02);
+        }
+        .calendar-day-number {
+            font-size: 11px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        .calendar-day.status-blue { background: #e3f2fd; border-left: 4px solid #3498db; }
+        .calendar-day.status-yellow { background: #fff3e0; border-left: 4px solid #f39c12; }
+        .calendar-day.status-red { background: #ffebee; border-left: 4px solid #e74c3c; }
+        .calendar-day.status-green { background: #e8f8f0; border-left: 4px solid #2ecc71; }
+        .calendar-day.status-purple { background: #f3e5f5; border-left: 4px solid #9b59b6; }
+        .calendar-day-tooltip {
+            display: none;
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border-radius: 12px;
+            padding: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            min-width: 180px;
+            z-index: 100;
+            white-space: normal;
+            font-size: 11px;
+        }
+        .calendar-day:hover .calendar-day-tooltip {
+            display: block;
+        }
+        .tooltip-item {
+            padding: 4px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .filter-buttons {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .filter-status-btn {
+            padding: 3px 8px;
+            border-radius: 20px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            font-size: 10px;
+        }
+        .filter-status-btn.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
     </style>
 </head>
 <body>
@@ -438,7 +541,6 @@
                 <div class="profile-icon" id="profileBtn">👤</div>
             </div>
         </div>
-
         <div class="main-layout">
             <div class="sidebar">
                 <div class="sidebar-header">
@@ -486,12 +588,39 @@
                         <button class="complete-task-btn">✅ Выполнено</button>
                     </div>
                 </div>
-                <button class="add-task-btn" id="addTaskBtn">+ Добавить задачу</button>
+                <!-- Единичные задачи (отдельно) -->
+                <div class="standalone-section" style="margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                    <h3 style="font-size: 14px; color: #2c3e50; margin-bottom: 10px;">📌 Единичные задачи</h3>
+                    <div id="standaloneTasksList" style="max-height: 200px; overflow-y: auto;">
+                        <div style="text-align: center; padding: 10px; color: #7f8c8d;">Загрузка...</div>
+                    </div>
+                </div>
             </div>
 
             <div class="content-area">
+                <div class="calendar-wrapper">
+                    <div class="calendar-container">
+                        <div class="calendar-header">
+                            <button class="calendar-nav" id="prevMonthBtn">←</button>
+                            <span class="calendar-month" id="calendarMonth">Май 2025</span>
+                            <button class="calendar-nav" id="nextMonthBtn">→</button>
+                        </div>
+                        <div class="filter-buttons" id="calendarFilters">
+                            <button class="filter-status-btn active" data-status="all">Все</button>
+                            <button class="filter-status-btn" data-status="pending">📅 Предстоит</button>
+                            <button class="filter-status-btn" data-status="progress">⏳ В процессе</button>
+                            <button class="filter-status-btn" data-status="overdue">⚠️ Просрочено</button>
+                            <button class="filter-status-btn" data-status="completed">✅ Выполнено</button>
+                        </div>
+                        <div class="calendar-weekdays">
+                            <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+                        </div>
+                        <div class="calendar-days" id="calendarDays"></div>
+                    </div>
+                </div>
+                
                 <div class="spacer"></div>
-
+                
                 <div class="timeline-footer">
                     <div class="timeline-container">
                         <div class="semester-label" id="scaleLabel">1 семестр</div>
@@ -512,279 +641,795 @@
     </div>
 
     <script>
-        // Данные для графика (маркеры)
-        const markersData = [
-            {
-                id: 1,
-                title: "Выполненная практика",
-                start_date: "2025-01-01",
-                end_date: "2025-01-30",
-                type: "interval",
-                color: "green",
-                status: "completed",
-                tasks: ["Пройти практику", "Сдать отчёт"]
-            },
-            {
-                id: 2,
-                title: "Просроченный отчёт",
-                start_date: "2025-03-01",
-                end_date: "2025-03-01",
-                type: "dot",
-                color: "red",
-                status: "overdue",
-                tasks: ["Сдать отчёт", "Получить рецензию"]
-            },
-            {
-                id: 3,
-                title: "Кандидатский экзамен (в процессе)",
-                start_date: "2025-06-01",
-                end_date: "2025-08-15",
-                type: "interval",
-                color: "yellow",
-                status: "progress",
-                tasks: ["Получить допуск", "Подготовить реферат", "Сдать экзамен"]
-            },
-            {
-                id: 4,
-                title: "Сегодня — Консультация с научруком",
-                start_date: "2025-05-18",
-                end_date: "2025-05-18",
-                type: "dot",
-                color: "blue",
-                isToday: true,
-                tasks: ["Обсудить план", "Подписать индивидуальный план"]
-            },
-            {
-                id: 5,
-                title: "Предстоящая конференция",
-                start_date: "2025-10-10",
-                end_date: "2025-10-10",
-                type: "dot",
-                color: "blue",
-                status: "pending",
-                tasks: ["Подать тезисы", "Сделать доклад"]
-            }
+    // Календарь
+    let currentYear = 2025;
+    let currentMonth = 4;
+    let currentFilter = 'all';
+    let calendarEvents = [];
+
+    function loadCalendarEvents() {
+        calendarEvents = [
+            { date: "2025-01-15", title: "Кандидатский экзамен", type: "event", status: "pending", status_text: "Предстоит" },
+            { date: "2025-02-20", title: "Сдать отчёт", type: "task", status: "overdue", status_text: "Просрочено" },
+            { date: "2025-03-10", title: "Практика", type: "event", status: "progress", status_text: "В процессе" },
+            { date: "2025-04-01", title: "Статья в ВАК", type: "event", status: "completed", status_text: "Выполнено" },
+            { date: "2025-05-18", title: "Консультация", type: "task", status: "progress", status_text: "В процессе" },
+            { date: "2025-06-01", title: "Кандидатский экзамен", type: "event", status: "pending", status_text: "Предстоит" },
+            { date: "2025-06-02", title: "Кандидатский экзамен", type: "event", status: "pending", status_text: "Предстоит" },
+            { date: "2025-06-03", title: "Кандидатский экзамен", type: "event", status: "pending", status_text: "Предстоит" },
+            { date: "2025-07-15", title: "Защита", type: "event", status: "pending", status_text: "Предстоит" },
+            { date: "2025-08-20", title: "Сдать диссертацию", type: "task", status: "overdue", status_text: "Просрочено" },
+            { date: "2025-09-01", title: "Предзащита", type: "event", status: "pending", status_text: "Предстоит" },
+            { date: "2025-10-10", title: "Конференция", type: "event", status: "progress", status_text: "В процессе" }
         ];
+        renderCalendar();
+    }
 
-        const minDate = new Date("2025-01-01");
-        const maxDate = new Date("2025-12-31");
-        const totalDays = (maxDate - minDate) / (1000 * 60 * 60 * 24);
-
-        function getPosition(dateStr) {
-            const date = new Date(dateStr);
-            const daysFromStart = (date - minDate) / (1000 * 60 * 60 * 24);
-            return (daysFromStart / totalDays) * 100;
+    function renderCalendar() {
+        const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+        document.getElementById('calendarMonth').textContent = `${monthNames[currentMonth]} ${currentYear}`;
+        
+        const firstDay = new Date(currentYear, currentMonth, 1);
+        const startDay = firstDay.getDay() === 0 ? 7 : firstDay.getDay();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        
+        const container = document.getElementById('calendarDays');
+        container.innerHTML = '';
+        
+        for (let i = 1; i < startDay; i++) {
+            const empty = document.createElement('div');
+            container.appendChild(empty);
         }
-
-        function getIntervalWidth(startDateStr, endDateStr) {
-            const start = new Date(startDateStr);
-            const end = new Date(endDateStr);
-            const days = (end - start) / (1000 * 60 * 60 * 24);
-            return (days / totalDays) * 100;
+        
+        for (let d = 1; d <= daysInMonth; d++) {
+            const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const dayEvents = calendarEvents.filter(e => e.date === dateStr);
+            
+            let dayStatus = 'pending';
+            if (dayEvents.length > 1) {
+                dayStatus = 'purple';
+            } else if (dayEvents.length === 1) {
+                const s = dayEvents[0].status;
+                if (s === 'pending') dayStatus = 'blue';
+                else if (s === 'progress') dayStatus = 'yellow';
+                else if (s === 'overdue') dayStatus = 'red';
+                else if (s === 'completed') dayStatus = 'green';
+            }
+            
+            let showDay = true;
+            if (currentFilter !== 'all') {
+                if (dayEvents.length === 0) {
+                    showDay = false;
+                } else {
+                    showDay = dayEvents.some(e => e.status === currentFilter);
+                }
+            }
+            
+            if (!showDay) {
+                const hidden = document.createElement('div');
+                hidden.style.visibility = 'hidden';
+                container.appendChild(hidden);
+                continue;
+            }
+            
+            const dayDiv = document.createElement('div');
+            dayDiv.className = `calendar-day status-${dayStatus}`;
+            
+            let tooltipHtml = '';
+            dayEvents.forEach(e => {
+                const icon = e.type === 'task' ? '📋' : '📅';
+                tooltipHtml += `<div class="tooltip-item"><strong>${icon} ${e.title}</strong><br>${e.status_text}</div>`;
+            });
+            
+            dayDiv.innerHTML = `<div class="calendar-day-number">${d}</div>${tooltipHtml ? `<div class="calendar-day-tooltip">${tooltipHtml}</div>` : ''}`;
+            container.appendChild(dayDiv);
         }
+    }
 
-        function getColorClass(color) {
-            switch(color) {
-                case 'blue': return 'marker-blue';
-                case 'red': return 'marker-red';
-                case 'green': return 'marker-green';
-                case 'yellow': return 'marker-yellow';
-                default: return 'marker-blue';
+    document.getElementById('prevMonthBtn')?.addEventListener('click', () => {
+        if (currentMonth === 0) {
+            currentMonth = 11;
+            currentYear--;
+        } else {
+            currentMonth--;
+        }
+        renderCalendar();
+    });
+
+    document.getElementById('nextMonthBtn')?.addEventListener('click', () => {
+        if (currentMonth === 11) {
+            currentMonth = 0;
+            currentYear++;
+        } else {
+            currentMonth++;
+        }
+        renderCalendar();
+    });
+
+    document.querySelectorAll('.filter-status-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-status-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.getAttribute('data-status');
+            renderCalendar();
+        });
+    });
+
+    loadCalendarEvents();
+
+    // Функция для получения иконки статуса
+    function getStatusIcon(status) {
+        switch(status) {
+            case 'pending': return '📅';
+            case 'progress': return '⏳';
+            case 'overdue': return '⚠️';
+            case 'completed': return '✅';
+            default: return '📌';
+        }
+    }
+
+    // Данные для графика (маркеры)
+    const markersData = [
+        {
+            id: 1,
+            title: "Выполненная практика",
+            start_date: "2025-01-01",
+            end_date: "2025-01-30",
+            type: "interval",
+            color: "green",
+            status: "completed",
+            tasks: ["Пройти практику", "Сдать отчёт"]
+        },
+        {
+            id: 2,
+            title: "Просроченный отчёт",
+            start_date: "2025-03-01",
+            end_date: "2025-03-01",
+            type: "dot",
+            color: "red",
+            status: "overdue",
+            tasks: ["Сдать отчёт", "Получить рецензию"]
+        },
+        {
+            id: 3,
+            title: "Кандидатский экзамен (в процессе)",
+            start_date: "2025-06-01",
+            end_date: "2025-08-15",
+            type: "interval",
+            color: "yellow",
+            status: "progress",
+            tasks: ["Получить допуск", "Подготовить реферат", "Сдать экзамен"]
+        },
+        {
+            id: 4,
+            title: "Сегодня — Консультация с научруком",
+            start_date: "2025-05-18",
+            end_date: "2025-05-18",
+            type: "dot",
+            color: "blue",
+            isToday: true,
+            tasks: ["Обсудить план", "Подписать индивидуальный план"]
+        },
+        {
+            id: 5,
+            title: "Предстоящая конференция",
+            start_date: "2025-10-10",
+            end_date: "2025-10-10",
+            type: "dot",
+            color: "blue",
+            status: "pending",
+            tasks: ["Подать тезисы", "Сделать доклад"]
+        }
+    ];
+
+    const minDate = new Date("2025-01-01");
+    const maxDate = new Date("2025-12-31");
+    const totalDays = (maxDate - minDate) / (1000 * 60 * 60 * 24);
+
+    function getPosition(dateStr) {
+        const date = new Date(dateStr);
+        const daysFromStart = (date - minDate) / (1000 * 60 * 60 * 24);
+        return (daysFromStart / totalDays) * 100;
+    }
+
+    function getIntervalWidth(startDateStr, endDateStr) {
+        const start = new Date(startDateStr);
+        const end = new Date(endDateStr);
+        const days = (end - start) / (1000 * 60 * 60 * 24);
+        return (days / totalDays) * 100;
+    }
+
+    function getColorClass(color) {
+        switch(color) {
+            case 'blue': return 'marker-blue';
+            case 'red': return 'marker-red';
+            case 'green': return 'marker-green';
+            case 'yellow': return 'marker-yellow';
+            default: return 'marker-blue';
+        }
+    }
+
+    function renderMarkers() {
+        const container = document.getElementById('markersContainer');
+        if (!container) return;
+        
+        container.innerHTML = '';
+        
+        markersData.forEach(event => {
+            const startPos = getPosition(event.start_date);
+            const isInterval = event.type === 'interval';
+            const colorClass = getColorClass(event.color);
+            
+            let marker;
+            if (isInterval) {
+                marker = document.createElement('div');
+                const width = getIntervalWidth(event.start_date, event.end_date);
+                marker.className = `marker-interval ${colorClass}`;
+                marker.style.left = `${Math.min(98, Math.max(2, startPos))}%`;
+                marker.style.width = `${Math.min(30, Math.max(5, width))}%`;
+            } else {
+                marker = document.createElement('div');
+                marker.className = `marker-dot ${colorClass}`;
+                marker.style.left = `${Math.min(98, Math.max(2, startPos))}%`;
+            }
+            
+            if (event.isToday) {
+                marker.classList.add('marker-today');
+                const todayLabel = document.createElement('div');
+                todayLabel.className = 'today-label';
+                todayLabel.textContent = 'Сегодня';
+                marker.appendChild(todayLabel);
+            }
+            
+            const card = document.createElement('div');
+            card.className = 'marker-card';
+            
+            const start = new Date(event.start_date).toLocaleDateString('ru-RU');
+            const end = new Date(event.end_date).toLocaleDateString('ru-RU');
+            
+            let tasksHtml = '';
+            if (event.tasks && event.tasks.length > 0) {
+                tasksHtml = '<div class="tasks-title">📋 Задачи мероприятия:</div>';
+                event.tasks.forEach(task => {
+                    tasksHtml += `<div class="task-item"><span>•</span> ${task}</div>`;
+                });
+            } else {
+                tasksHtml = '<div class="task-item">Нет задач</div>';
+            }
+            
+            let statusText = '';
+            if (event.status === 'completed') statusText = '✅ Выполнено';
+            else if (event.status === 'progress') statusText = '⏳ В процессе';
+            else if (event.status === 'overdue') statusText = '⚠️ Просрочено';
+            else if (event.isToday) statusText = '📍 Сегодня';
+            else statusText = '📅 Предстоит';
+            
+            card.innerHTML = `
+                <h4>${event.title}</h4>
+                <div class="dates">📅 ${start} — ${end}</div>
+                <div style="font-size: 10px; color: #7f8c8d; margin-bottom: 8px;">${statusText}</div>
+                ${tasksHtml}
+            `;
+            
+            marker.appendChild(card);
+            container.appendChild(marker);
+        });
+    }
+
+    // Кнопки "Выполнено"
+    function initCompleteButtons() {
+        const buttons = document.querySelectorAll('.complete-task-btn:not([disabled])');
+        buttons.forEach(btn => {
+            btn.removeEventListener('click', handleCompleteClick);
+            btn.addEventListener('click', handleCompleteClick);
+        });
+    }
+    
+    function handleCompleteClick(event) {
+        const button = event.currentTarget;
+        const taskCard = button.closest('.task-card');
+        if (!taskCard) return;
+        
+        taskCard.classList.add('completed');
+        
+        const statusSpan = taskCard.querySelector('.task-status');
+        if (statusSpan) {
+            statusSpan.className = 'task-status status-completed';
+        }
+        
+        const deadlineDiv = taskCard.querySelector('.task-deadline');
+        const taskText = taskCard.querySelector('.task-text')?.textContent || 'Задача';
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('ru-RU');
+        deadlineDiv.innerHTML = `✅ Выполнено ${dateStr}`;
+        
+        button.disabled = true;
+        button.style.opacity = '0.5';
+        button.style.cursor = 'not-allowed';
+        
+        const notifCount = document.getElementById('notifCount');
+        let count = parseInt(notifCount.textContent);
+        if (count > 0) {
+            notifCount.textContent = count - 1;
+        }
+        
+        const notif = document.createElement('div');
+        notif.textContent = `✅ Задача выполнена: ${taskText}`;
+        notif.style.position = 'fixed';
+        notif.style.bottom = '20px';
+        notif.style.right = '20px';
+        notif.style.backgroundColor = '#2ecc71';
+        notif.style.color = 'white';
+        notif.style.padding = '10px 20px';
+        notif.style.borderRadius = '8px';
+        notif.style.fontSize = '14px';
+        notif.style.zIndex = '1000';
+        document.body.appendChild(notif);
+        setTimeout(() => notif.remove(), 3000);
+    }
+
+    // Масштаб
+    let currentScale = 'semester';
+    
+    function updateMarkersVisibility() {
+        const markersContainer = document.getElementById('markersContainer');
+        if (currentScale === 'semester') {
+            markersContainer.style.display = 'block';
+        } else {
+            markersContainer.style.display = 'none';
+        }
+    }
+
+    const buttonsScale = document.querySelectorAll('.scale-btn');
+    const labelElement = document.getElementById('scaleLabel');
+
+    buttonsScale.forEach(button => {
+        button.addEventListener('click', () => {
+            buttonsScale.forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            const label = button.getAttribute('data-label');
+            labelElement.textContent = label;
+            
+            if (label === '1 семестр') {
+                currentScale = 'semester';
+            } else {
+                currentScale = 'other';
+            }
+            updateMarkersVisibility();
+        });
+    });
+
+    // Уведомления
+    document.getElementById('notificationsBtn')?.addEventListener('click', () => {
+        alert('🔔 Уведомления:\n- Просрочена статья ВАК\n- Скоро кандидатский экзамен');
+    });
+
+    // Иконка профиля
+    document.getElementById('profileBtn')?.addEventListener('click', () => {
+        window.location.href = '/profile';
+    });
+
+    renderMarkers();
+    updateMarkersVisibility();
+    initCompleteButtons();
+    </script>
+
+    <!-- Система уведомлений -->
+    <script>
+    (function() {
+        let notificationsList = [
+            { id: 1, title: "📝 Просрочена задача", message: "Статья в ВАК — срок был 15.03.2025", type: "error", date: "2025-05-19", isRead: false },
+            { id: 2, title: "⚠️ Скоро дедлайн", message: "Кандидатский экзамен через 15 дней", type: "warning", date: "2025-05-19", isRead: false },
+            { id: 3, title: "✅ Задача выполнена", message: "Зачёт по педагогике завершён", type: "success", date: "2025-05-18", isRead: true }
+        ];
+        
+        let unreadCount = notificationsList.filter(n => !n.isRead).length;
+        
+        const toastContainer = document.createElement('div');
+        toastContainer.id = 'toastContainer';
+        toastContainer.style.cssText = `
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 350px;
+        `;
+        document.body.appendChild(toastContainer);
+        
+        window.showToast = function(title, message, type = 'info') {
+            const colors = {
+                success: { bg: '#d4edda', border: '#2ecc71', icon: '✅', text: '#155724' },
+                error: { bg: '#f8d7da', border: '#e74c3c', icon: '❌', text: '#721c24' },
+                warning: { bg: '#fff3cd', border: '#f39c12', icon: '⚠️', text: '#856404' },
+                info: { bg: '#d1ecf1', border: '#3498db', icon: 'ℹ️', text: '#0c5460' }
+            };
+            
+            const style = colors[type] || colors.info;
+            
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                background: ${style.bg};
+                border-left: 4px solid ${style.border};
+                border-radius: 12px;
+                padding: 14px 16px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                animation: slideInRight 0.3s ease;
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+                cursor: pointer;
+            `;
+            
+            toast.innerHTML = `
+                <div style="font-size: 20px;">${style.icon}</div>
+                <div style="flex: 1;">
+                    <div style="font-weight: 600; color: ${style.text}; margin-bottom: 4px;">${title}</div>
+                    <div style="font-size: 13px; color: ${style.text};">${message}</div>
+                </div>
+                <div style="cursor: pointer; font-size: 14px; color: ${style.text};">✕</div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            const closeBtn = toast.querySelector('div:last-child');
+            closeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toast.remove();
+            });
+            
+            toast.addEventListener('click', (e) => {
+                if (e.target !== closeBtn) {
+                    toast.remove();
+                }
+            });
+            
+            setTimeout(() => toast.remove(), 5000);
+        };
+        
+        window.addNotification = function(title, message, type = 'info') {
+            const newId = Math.max(...notificationsList.map(n => n.id), 0) + 1;
+            const newNotif = {
+                id: newId,
+                title: title,
+                message: message,
+                type: type,
+                date: new Date().toISOString().slice(0, 10),
+                isRead: false
+            };
+            notificationsList.unshift(newNotif);
+            unreadCount++;
+            updateNotificationBadge();
+            showToast(title, message, type);
+            saveNotificationsToStorage();
+        };
+        
+        function updateNotificationBadge() {
+            const badge = document.getElementById('notifCount');
+            if (badge) {
+                badge.textContent = unreadCount;
+                badge.style.display = unreadCount > 0 ? 'inline-block' : 'none';
             }
         }
-
-        function renderMarkers() {
-            const container = document.getElementById('markersContainer');
+        
+        function createNotificationsModal() {
+            const oldModal = document.getElementById('notificationsModal');
+            if (oldModal) oldModal.remove();
+            
+            const modal = document.createElement('div');
+            modal.id = 'notificationsModal';
+            modal.style.cssText = `
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.5);
+                z-index: 10001;
+                justify-content: center;
+                align-items: center;
+            `;
+            
+            modal.innerHTML = `
+                <div style="background: white; border-radius: 20px; width: 450px; max-width: 90%; max-height: 80%; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,0.2); animation: slideInUp 0.3s ease;">
+                    <div style="padding: 18px 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; background: #2c3e50; color: white; border-radius: 20px 20px 0 0;">
+                        <h3 style="margin: 0;">🔔 Уведомления</h3>
+                        <button id="closeNotifModalBtn" style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">&times;</button>
+                    </div>
+                    <div id="notificationsList" style="flex: 1; overflow-y: auto; padding: 10px 0;"></div>
+                    <div style="padding: 12px 20px; border-top: 1px solid #eee; display: flex; justify-content: space-between;">
+                        <button id="markAllReadBtn" style="padding: 8px 16px; background: #3498db; color: white; border: none; border-radius: 8px; cursor: pointer;">✅ Прочитать всё</button>
+                        <button id="clearAllNotifBtn" style="padding: 8px 16px; background: #e74c3c; color: white; border: none; border-radius: 8px; cursor: pointer;">🗑️ Очистить всё</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            document.getElementById('closeNotifModalBtn')?.addEventListener('click', () => {
+                modal.style.display = 'none';
+            });
+            
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+            
+            document.getElementById('markAllReadBtn')?.addEventListener('click', () => {
+                notificationsList.forEach(n => n.isRead = true);
+                unreadCount = 0;
+                updateNotificationBadge();
+                renderNotificationsList();
+                saveNotificationsToStorage();
+            });
+            
+            document.getElementById('clearAllNotifBtn')?.addEventListener('click', () => {
+                if (confirm('Удалить все уведомления?')) {
+                    notificationsList = [];
+                    unreadCount = 0;
+                    updateNotificationBadge();
+                    renderNotificationsList();
+                    saveNotificationsToStorage();
+                }
+            });
+            
+            return modal;
+        }
+        
+        function renderNotificationsList() {
+            const container = document.getElementById('notificationsList');
             if (!container) return;
             
-            container.innerHTML = '';
+            if (notificationsList.length === 0) {
+                container.innerHTML = `<div style="text-align: center; padding: 60px 20px; color: #7f8c8d;">🎉 Уведомлений пока нет<br><span style="font-size: 12px;">Все задачи выполнены!</span></div>`;
+                return;
+            }
             
-            markersData.forEach(event => {
-                const startPos = getPosition(event.start_date);
-                const isInterval = event.type === 'interval';
-                const colorClass = getColorClass(event.color);
-                
-                let marker;
-                if (isInterval) {
-                    marker = document.createElement('div');
-                    const width = getIntervalWidth(event.start_date, event.end_date);
-                    marker.className = `marker-interval ${colorClass}`;
-                    marker.style.left = `${Math.min(98, Math.max(2, startPos))}%`;
-                    marker.style.width = `${Math.min(30, Math.max(5, width))}%`;
-                } else {
-                    marker = document.createElement('div');
-                    marker.className = `marker-dot ${colorClass}`;
-                    marker.style.left = `${Math.min(98, Math.max(2, startPos))}%`;
-                }
-                
-                if (event.isToday) {
-                    marker.classList.add('marker-today');
-                    const todayLabel = document.createElement('div');
-                    todayLabel.className = 'today-label';
-                    todayLabel.textContent = 'Сегодня';
-                    marker.appendChild(todayLabel);
-                }
-                
-                const card = document.createElement('div');
-                card.className = 'marker-card';
-                
-                const start = new Date(event.start_date).toLocaleDateString('ru-RU');
-                const end = new Date(event.end_date).toLocaleDateString('ru-RU');
-                
-                let tasksHtml = '';
-                if (event.tasks && event.tasks.length > 0) {
-                    tasksHtml = '<div class="tasks-title">📋 Задачи мероприятия:</div>';
-                    event.tasks.forEach(task => {
-                        tasksHtml += `<div class="task-item"><span>•</span> ${task}</div>`;
-                    });
-                } else {
-                    tasksHtml = '<div class="task-item">Нет задач</div>';
-                }
-                
-                let statusText = '';
-                if (event.status === 'completed') statusText = '✅ Выполнено';
-                else if (event.status === 'progress') statusText = '⏳ В процессе';
-                else if (event.status === 'overdue') statusText = '⚠️ Просрочено';
-                else if (event.isToday) statusText = '📍 Сегодня';
-                else statusText = '📅 Предстоит';
-                
-                card.innerHTML = `
-                    <h4>${event.title}</h4>
-                    <div class="dates">📅 ${start} — ${end}</div>
-                    <div style="font-size: 10px; color: #7f8c8d; margin-bottom: 8px;">${statusText}</div>
-                    ${tasksHtml}
-                `;
-                
-                marker.appendChild(card);
-                container.appendChild(marker);
-            });
-        }
-
-        // Кнопки "Выполнено"
-        function initCompleteButtons() {
-            const buttons = document.querySelectorAll('.complete-task-btn:not([disabled])');
-            buttons.forEach(btn => {
-                btn.removeEventListener('click', handleCompleteClick);
-                btn.addEventListener('click', handleCompleteClick);
+            const typeIcons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+            
+            container.innerHTML = notificationsList.map(notif => `
+                <div class="notif-item" data-id="${notif.id}" style="padding: 14px 20px; border-bottom: 1px solid #f0f0f0; cursor: pointer; background: ${notif.isRead ? 'white' : '#f0f7ff'}; transition: background 0.2s;">
+                    <div style="display: flex; align-items: flex-start; gap: 12px;">
+                        <div style="font-size: 20px;">${typeIcons[notif.type] || 'ℹ️'}</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; color: #2c3e50;">${notif.title}</div>
+                            <div style="font-size: 13px; color: #7f8c8d; margin: 4px 0;">${notif.message}</div>
+                            <div style="font-size: 11px; color: #95a5a6;">${notif.date}</div>
+                        </div>
+                        <div style="font-size: 10px; color: #3498db;">${notif.isRead ? '✓' : '●'}</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.querySelectorAll('.notif-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const id = parseInt(item.dataset.id);
+                    const notif = notificationsList.find(n => n.id === id);
+                    if (notif && !notif.isRead) {
+                        notif.isRead = true;
+                        unreadCount--;
+                        updateNotificationBadge();
+                        renderNotificationsList();
+                        saveNotificationsToStorage();
+                    }
+                });
             });
         }
         
-        function handleCompleteClick(event) {
+        function openNotificationsCenter() {
+            let modal = document.getElementById('notificationsModal');
+            if (!modal) {
+                modal = createNotificationsModal();
+            }
+            renderNotificationsList();
+            modal.style.display = 'flex';
+        }
+        
+        function saveNotificationsToStorage() {
+            localStorage.setItem('aspirant_notifications', JSON.stringify(notificationsList));
+        }
+        
+        function loadNotificationsFromStorage() {
+            const saved = localStorage.getItem('aspirant_notifications');
+            if (saved) {
+                try {
+                    notificationsList = JSON.parse(saved);
+                    unreadCount = notificationsList.filter(n => !n.isRead).length;
+                    updateNotificationBadge();
+                } catch(e) {}
+            }
+        }
+        
+        window.notifClickHandler = function(event) {
             const button = event.currentTarget;
             const taskCard = button.closest('.task-card');
-            if (!taskCard) return;
-            
-            taskCard.classList.add('completed');
-            
-            const statusSpan = taskCard.querySelector('.task-status');
-            if (statusSpan) {
-                statusSpan.className = 'task-status status-completed';
+            if (taskCard) {
+                const taskText = taskCard.querySelector('.task-text')?.textContent || 'Задача';
+                addNotification('✅ Задача выполнена', `"${taskText}" успешно завершена`, 'success');
             }
-            
-            const deadlineDiv = taskCard.querySelector('.task-deadline');
-            const taskText = taskCard.querySelector('.task-text')?.textContent || 'Задача';
-            const now = new Date();
-            const dateStr = now.toLocaleDateString('ru-RU');
-            deadlineDiv.innerHTML = `✅ Выполнено ${dateStr}`;
-            
-            button.disabled = true;
-            button.style.opacity = '0.5';
-            button.style.cursor = 'not-allowed';
-            
-            const notifCount = document.getElementById('notifCount');
-            let count = parseInt(notifCount.textContent);
-            if (count > 0) {
-                notifCount.textContent = count - 1;
-            }
-            
-            // Всплывающее уведомление
-            const notif = document.createElement('div');
-            notif.textContent = `✅ Задача выполнена: ${taskText}`;
-            notif.style.position = 'fixed';
-            notif.style.bottom = '20px';
-            notif.style.right = '20px';
-            notif.style.backgroundColor = '#2ecc71';
-            notif.style.color = 'white';
-            notif.style.padding = '10px 20px';
-            notif.style.borderRadius = '8px';
-            notif.style.fontSize = '14px';
-            notif.style.zIndex = '1000';
-            document.body.appendChild(notif);
-            setTimeout(() => notif.remove(), 3000);
-        }
-
-        // Масштаб
-        let currentScale = 'semester';
+        };
         
-        function updateMarkersVisibility() {
-            const markersContainer = document.getElementById('markersContainer');
-            if (currentScale === 'semester') {
-                markersContainer.style.display = 'block';
-            } else {
-                markersContainer.style.display = 'none';
-            }
-        }
-
-        const buttonsScale = document.querySelectorAll('.scale-btn');
-        const labelElement = document.getElementById('scaleLabel');
-
-        buttonsScale.forEach(button => {
-            button.addEventListener('click', () => {
-                buttonsScale.forEach(btn => btn.classList.remove('active'));
-                button.classList.add('active');
-                const label = button.getAttribute('data-label');
-                labelElement.textContent = label;
-                
-                if (label === '1 семестр') {
-                    currentScale = 'semester';
-                } else {
-                    currentScale = 'other';
+        const addTaskBtn = document.getElementById('addTaskBtn');
+        if (addTaskBtn) {
+            const newAddTaskBtn = addTaskBtn.cloneNode(true);
+            addTaskBtn.parentNode.replaceChild(newAddTaskBtn, addTaskBtn);
+            newAddTaskBtn.addEventListener('click', () => {
+                const taskName = prompt('Введите название задачи:');
+                if (taskName) {
+                    const deadline = prompt('Введите срок (ДД.ММ.ГГГГ):');
+                    const taskList = document.getElementById('taskList');
+                    const newTask = document.createElement('div');
+                    newTask.className = 'task-card';
+                    newTask.setAttribute('data-task-id', Date.now());
+                    newTask.innerHTML = `
+                        <div class="task-title">
+                            <span class="task-status status-pending"></span>
+                            <span class="task-text">${taskName}</span>
+                        </div>
+                        <div class="task-deadline">📅 Срок: ${deadline || 'не указан'}</div>
+                        <button class="complete-task-btn">✅ Выполнено</button>
+                    `;
+                    taskList.appendChild(newTask);
+                    
+                    addNotification('➕ Новая задача', `"${taskName}" добавлена. Срок: ${deadline || 'не указан'}`, 'info');
+                    
+                    const notifCount = document.getElementById('notifCount');
+                    notifCount.textContent = parseInt(notifCount.textContent) + 1;
+                    
+                    if (window.initCompleteButtons) window.initCompleteButtons();
                 }
-                updateMarkersVisibility();
             });
-        });
-
-        // Обработчики интерфейса
-        document.getElementById('hamburgerBtn')?.addEventListener('click', () => {
-            alert('📊 График\n📋 Задачи\n👤 Профиль');
-        });
-
-        document.getElementById('notificationsBtn')?.addEventListener('click', () => {
-            alert('🔔 Уведомления:\n- Просрочена статья ВАК\n- Скоро кандидатский экзамен');
-        });
-
-        document.getElementById('profileBtn')?.addEventListener('click', () => {
-            alert('👤 Иван\nРоль: Аспирант');
-        });
-
-        document.getElementById('addTaskBtn')?.addEventListener('click', () => {
-            const taskName = prompt('Введите название задачи:');
-            if (taskName) {
-                const deadline = prompt('Введите срок (ДД.ММ.ГГГГ):');
-                const taskList = document.getElementById('taskList');
-                const newTask = document.createElement('div');
-                newTask.className = 'task-card';
-                newTask.setAttribute('data-task-id', Date.now());
-                newTask.innerHTML = `
-                    <div class="task-title">
-                        <span class="task-status status-pending"></span>
-                        <span class="task-text">${taskName}</span>
-                    </div>
-                    <div class="task-deadline">📅 Срок: ${deadline || 'не указан'}</div>
-                    <button class="complete-task-btn">✅ Выполнено</button>
-                `;
-                taskList.appendChild(newTask);
-                
-                const notifCount = document.getElementById('notifCount');
-                notifCount.textContent = parseInt(notifCount.textContent) + 1;
-                
-                initCompleteButtons();
+        }
+        
+        const notifBell = document.getElementById('notificationsBtn');
+        if (notifBell) {
+            const newBell = notifBell.cloneNode(true);
+            notifBell.parentNode.replaceChild(newBell, notifBell);
+            newBell.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openNotificationsCenter();
+            });
+        }
+        
+        if (!localStorage.getItem('welcome_shown')) {
+            setTimeout(() => {
+                addNotification('🎓 Добро пожаловать!', 'У вас есть задачи, требующие внимания', 'info');
+                localStorage.setItem('welcome_shown', 'true');
+            }, 1000);
+        }
+        
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+            @keyframes slideInUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        `;
+        document.head.appendChild(style);
+        
+        loadNotificationsFromStorage();
+        
+        setTimeout(() => {
+            if (window.initCompleteButtons) {
+                const original = window.initCompleteButtons;
+                window.initCompleteButtons = function() {
+                    original();
+                    const buttons = document.querySelectorAll('.complete-task-btn:not([disabled])');
+                    buttons.forEach(btn => {
+                        btn.removeEventListener('click', window.notifClickHandler);
+                        btn.addEventListener('click', window.notifClickHandler);
+                    });
+                };
+                window.initCompleteButtons();
             }
-        });
+        }, 500);
+        
+        console.log('✅ Центр уведомлений готов!');
+    })();
+    </script>
 
-        renderMarkers();
-        updateMarkersVisibility();
-        initCompleteButtons();
+    <script>
+    // Загрузка единичных задач
+    async function loadStandaloneTasks() {
+        try {
+            const response = await fetch('/api/my_standalone_tasks');
+            const data = await response.json();
+            
+            const container = document.getElementById('standaloneTasksList');
+            if (!container) return;
+            
+            if (data.tasks && data.tasks.length > 0) {
+                container.innerHTML = data.tasks.map(task => `
+                    <div class="task-card" style="border-left-color: #9b59b6;" data-task-id="${task.id}">
+                        <div class="task-title">
+                            <span class="task-status ${task.status === 'completed' ? 'status-completed' : (task.status === 'overdue' ? 'status-overdue' : 'status-pending')}"></span>
+                            <span class="task-text">${task.title}</span>
+                        </div>
+                        <div class="task-deadline">
+                            📅 Срок: ${task.deadline || 'не указан'}
+                            ${task.status === 'overdue' ? '<span class="deadline-urgent">(просрочено!)</span>' : ''}
+                            ${task.status === 'pending' ? '<span class="deadline-soon">(ожидает)</span>' : ''}
+                        </div>
+                        ${task.status !== 'completed' ? `
+                            <button class="complete-task-btn" onclick="completeStandaloneTask(${task.id})">✅ Выполнено</button>
+                        ` : `
+                            <button class="complete-task-btn" disabled style="opacity:0.5;">✅ Выполнено</button>
+                        `}
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = '<div style="text-align: center; padding: 10px; color: #7f8c8d;">📭 Нет единичных задач</div>';
+            }
+        } catch(e) {
+            console.error('Ошибка загрузки единичных задач:', e);
+        }
+    }
+
+    async function completeStandaloneTask(taskId) {
+        const response = await fetch(`/api/complete_standalone_task/${taskId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        
+        if (response.ok) {
+            showToast('✅ Задача выполнена', 'Единичная задача отмечена как выполненная', 'success');
+            loadStandaloneTasks();
+            location.reload();
+        } else {
+            alert('Ошибка при выполнении задачи');
+        }
+    }
+
+    loadStandaloneTasks();
+    </script>
+
+    <!-- Гамбургер-меню -->
+    <script>
+    (function() {
+        const hamburger = document.getElementById('hamburgerBtn');
+        if (!hamburger) return;
+        
+        hamburger.addEventListener('click', function() {
+            const existingOverlay = document.getElementById('tempMenuOverlay');
+            if (existingOverlay) existingOverlay.remove();
+            
+            const menuHtml = `
+                <div id="tempMenuOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9998;"></div>
+                <div id="tempMenuSidebar" style="position:fixed; top:0; left:0; width:280px; height:100%; background:white; z-index:9999; box-shadow:2px 0 10px rgba(0,0,0,0.2);">
+                    <div style="padding:20px; background:#2c3e50; color:white; display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="margin:0;">📚 Меню</h3>
+                        <span id="closeMenuBtn" style="font-size:28px; cursor:pointer;">&times;</span>
+                    </div>
+                    <a href="/chart" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📊 График аспиранта</a>
+                    <a href="/supervisor" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">👨‍🏫 Научный руководитель</a>
+                    <a href="/department" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📋 Заведующий кафедрой</a>
+                    <a href="/admin" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">🏢 Руководитель центра</a>
+                    <a href="/templates" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📄 Шаблоны документов</a>
+                    <a href="/profile" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">👤 Мой профиль</a>
+                    <a href="/supervisor_logs" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📋 Журнал изменений</a>
+                    <div style="padding:20px; border-top:1px solid #eee; position:absolute; bottom:0; left:0; right:0;">
+                        <a href="/" style="display:block; width:100%; padding:12px; background:#e74c3c; color:white; text-align:center; text-decoration:none; border-radius:8px;">🏠 На главную</a>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', menuHtml);
+            
+            const overlay = document.getElementById('tempMenuOverlay');
+            const sidebar = document.getElementById('tempMenuSidebar');
+            const closeBtn = document.getElementById('closeMenuBtn');
+            
+            const closeMenu = () => {
+                overlay?.remove();
+                sidebar?.remove();
+            };
+            
+            overlay?.addEventListener('click', closeMenu);
+            closeBtn?.addEventListener('click', closeMenu);
+        });
+    })();
     </script>
 </body>
 </html>

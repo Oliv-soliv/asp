@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Заведующий кафедрой</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+        .top-bar {
+            background: #2c3e50;
+            color: white;
+            padding: 10px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .hamburger {
+            font-size: 22px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: white;
+        }
+        .system-title { font-size: 18px; font-weight: bold; }
+        .system-title span { color: #3498db; }
+        .back-btn {
+            background: #3498db;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 30px; }
+        
+        .welcome-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .event-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .event-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .fixed-badge {
+            background: #f39c12;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 11px;
+        }
+        
+        .event-dates {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+        
+        .tasks-list {
+            margin: 15px 0;
+            padding-left: 20px;
+        }
+        
+        .tasks-list li {
+            font-size: 13px;
+            padding: 5px 0;
+        }
+        
+        .add-task-form {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .add-task-form input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            flex: 2;
+            min-width: 150px;
+        }
+        
+        .add-task-form button {
+            padding: 8px 16px;
+            background: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .filter-section {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .filter-group label {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+        
+        .filter-select {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            min-width: 180px;
+        }
+        
+        .btn-add {
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .standalone-form {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        
+        .standalone-form .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .standalone-form label {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+        
+        .standalone-form select,
+        .standalone-form input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            min-width: 180px;
+        }
+        
+        .tasks-list-standalone {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+        }
+        
+        .tasks-list-standalone ul {
+            margin-top: 10px;
+            list-style: none;
+        }
+        
+        .tasks-list-standalone li {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .success-msg {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2ecc71;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 1000;
+            animation: fadeOut 3s ease;
+        }
+        
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="logo-area">
+            <button class="hamburger" id="hamburgerBtn">☰</button>
+            <div class="system-title">Маршрутизатор <span>аспиранта</span></div>
+        </div>
+        <a href="/" class="back-btn">← На главную</a>
+    </div>
+
+    <div class="container">
+        <div class="welcome-card">
+            <h1>🔧 Панель заведующего кафедрой</h1>
+            <p>Управление задачами в мероприятиях, созданных руководителем центра</p>
+        </div>
+
+        <!-- Фильтры -->
+        <div class="filter-section">
+    <div class="filter-group">
+        <label>👨‍🏫 Научный руководитель</label>
+        <select id="filterSupervisor" class="filter-select">
+            <option value="all">Все</option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label>🎓 Аспирант</label>
+        <select id="filterStudent" class="filter-select">
+            <option value="all">Все</option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label>📅 Год набора</label>
+        <select id="filterYear" class="filter-select">
+            <option value="all">Все</option>
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label>👥 Группа</label>
+        <select id="filterGroup" class="filter-select">
+            <option value="all">Все</option>
+            <option value="МН-1">МН-1</option>
+            <option value="МН-2">МН-2</option>
+            <option value="ЭК-1">ЭК-1</option>
+        </select>
+    </div>
+    <button id="applyFilterBtn" class="btn-add">🔍 Применить фильтр</button>
+</div>
+
+        <!-- Мероприятия -->
+        <div class="section-title">📦 Мероприятия</div>
+        <div class="events-grid" id="eventsGrid">
+            <div style="text-align: center; padding: 40px;">Загрузка...</div>
+        </div>
+
+        <!-- Единичные задачи -->
+        <div class="section-title" style="margin-top: 30px;">➕ Единичные задачи</div>
+        <div class="standalone-form">
+    <div class="form-group">
+        <label>🎓 Аспирант</label>
+        <select id="standaloneStudent">
+            <option value="">Выберите аспиранта</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label>📌 Название задачи</label>
+        <input type="text" id="standaloneTitle" placeholder="Например: Сдать отчёт">
+    </div>
+    <div class="form-group">
+        <label>📅 Срок</label>
+        <input type="date" id="standaloneDeadline">
+    </div>
+    <div class="form-group">
+        <label>📅 Год набора</label>
+        <select id="standaloneYearFilter">
+            <option value="all">Все</option>
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label>👥 Группа</label>
+        <select id="standaloneGroupFilter">
+            <option value="all">Все</option>
+            <option value="МН-1">МН-1</option>
+            <option value="МН-2">МН-2</option>
+            <option value="ЭК-1">ЭК-1</option>
+        </select>
+    </div>
+    <button id="addStandaloneBtn" class="btn-add">+ Добавить</button>
+</div>
+
+        <div class="tasks-list-standalone">
+            <strong>📋 Список единичных задач</strong>
+            <ul id="standaloneTasksUl">
+                <li>Выберите группу</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+            // ===== ПЕРЕМЕННЫЕ ДЛЯ ФИЛЬТРОВ =====
+    let currentYear = 'all';
+    let currentGroup = 'all';
+    
+        // ===== ГАМБУРГЕР-МЕНЮ =====
+        (function() {
+            const hamburger = document.getElementById('hamburgerBtn');
+            if (!hamburger) return;
+            hamburger.addEventListener('click', function() {
+                const existingOverlay = document.getElementById('tempMenuOverlay');
+                if (existingOverlay) existingOverlay.remove();
+                const menuHtml = `
+                    <div id="tempMenuOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9998;"></div>
+                    <div id="tempMenuSidebar" style="position:fixed; top:0; left:0; width:280px; height:100%; background:white; z-index:9999; box-shadow:2px 0 10px rgba(0,0,0,0.2);">
+                        <div style="padding:20px; background:#2c3e50; color:white;"><h3 style="margin:0;">📚 Меню</h3></div>
+                        <a href="/chart" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📊 График аспиранта</a>
+                        <a href="/supervisor" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">👨‍🏫 Научный руководитель</a>
+                        <a href="/department" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; background:#e9ecef; border-bottom:1px solid #eee;">📋 Заведующий кафедрой</a>
+                        <a href="/admin" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">🏢 Руководитель центра</a>
+                        <a href="/templates" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📄 Шаблоны документов</a>
+                        <a href="/profile" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">👤 Мой профиль</a>
+                        <a href="/supervisor_logs" style="display:block; padding:15px 20px; text-decoration:none; color:#2c3e50; border-bottom:1px solid #eee;">📋 Журнал изменений</a>
+                        <div style="padding:20px; border-top:1px solid #eee; position:absolute; bottom:0; left:0; right:0;">
+                            <a href="/" style="display:block; width:100%; padding:12px; background:#e74c3c; color:white; text-align:center; text-decoration:none; border-radius:8px;">🏠 На главную</a>
+                        </div>
+                    </div>
+                `;
+                document.body.insertAdjacentHTML('beforeend', menuHtml);
+                const overlay = document.getElementById('tempMenuOverlay');
+                const sidebar = document.getElementById('tempMenuSidebar');
+                if (overlay) overlay.addEventListener('click', function() { overlay.remove(); sidebar?.remove(); });
+            });
+        })();
+
+        // ===== API ВЫЗОВЫ =====
+        async function fetchAPI(url) {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.json();
+        }
+
+        function showMessage(text, isError = false) {
+            const msg = document.createElement('div');
+            msg.className = 'success-msg';
+            msg.style.background = isError ? '#e74c3c' : '#2ecc71';
+            msg.textContent = text;
+            document.body.appendChild(msg);
+            setTimeout(() => msg.remove(), 3000);
+        }
+
+        // Загрузка фильтров
+        async function loadFilters() {
+            const data = await fetchAPI('/api/all_supervisors_and_students');
+            const supervisorSelect = document.getElementById('filterSupervisor');
+            const studentSelect = document.getElementById('filterStudent');
+            const standaloneStudentSelect = document.getElementById('standaloneStudent');
+            
+            if (supervisorSelect) {
+                supervisorSelect.innerHTML = '<option value="all">Все</option>';
+                data.supervisors?.forEach(s => {
+                    supervisorSelect.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+                });
+            }
+            
+            const studentOptions = '<option value="all">Все</option>' + (data.students || []).map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            if (studentSelect) studentSelect.innerHTML = studentOptions;
+            if (standaloneStudentSelect) standaloneStudentSelect.innerHTML = '<option value="">Выберите аспиранта</option>' + (data.students || []).map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        }
+
+        // Загрузка мероприятий
+        async function loadEvents(supervisorId = 'all', studentId = 'all', year = 'all', group = 'all') {
+            const grid = document.getElementById('eventsGrid');
+            let url = '/api/events_for_department';
+            const params = new URLSearchParams();
+            if (supervisorId !== 'all') params.append('supervisor_id', supervisorId);
+            if (studentId !== 'all') params.append('student_id', studentId);
+            if (year !== 'all') params.append('year', year);
+            if (group !== 'all') params.append('group', group);
+            if (params.toString()) url += '?' + params.toString();
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (!data.events || data.events.length === 0) {
+                    grid.innerHTML = '<div style="text-align: center; padding: 40px;">📭 Нет мероприятий</div>';
+                    return;
+                }
+                
+                grid.innerHTML = data.events.map(event => `
+                    <div class="event-card" data-event-id="${event.id}">
+                        <div class="event-header">
+                            <div class="event-title">${escapeHtml(event.title)}</div>
+                            ${event.is_fixed ? '<span class="fixed-badge">🔒 Жёсткая фиксация</span>' : ''}
+                        </div>
+                        <div class="event-dates">
+                            📅 ${event.start_date} — ${event.end_date}<br>
+                            👨‍🎓 Аспирант: ${escapeHtml(event.student_name)}<br>
+                            📅 Год набора: ${event.enrollment_year || '—'} | 👥 Группа: ${event.group || '—'}
+                        </div>
+                        <div class="tasks-list">
+                            <strong>📋 Задачи:</strong>
+                            <ul>
+                                ${event.tasks.map(task => `
+                                    <li>${escapeHtml(task.title)} (срок: ${task.deadline || '—'}) ${task.status === 'completed' ? '✅' : '⏳'}</li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                        ${!event.is_fixed ? `
+                            <div class="add-task-form">
+                                <input type="text" placeholder="Новая задача" id="newTask_${event.id}">
+                                <input type="date" id="newTaskDeadline_${event.id}">
+                                <button onclick="addTaskToEvent(${event.id})">+ Добавить задачу</button>
+                            </div>
+                        ` : '<div style="color: #7f8c8d; font-size: 12px;">🔒 Задачи нельзя изменять</div>'}
+                    </div>
+                `).join('');
+            } catch(e) {
+                console.error('Ошибка загрузки мероприятий:', e);
+                grid.innerHTML = '<div style="text-align: center; padding: 40px; color: red;">⚠️ Ошибка загрузки данных</div>';
+            }
+        }
+    
+        // Добавление задачи к мероприятию
+        window.addTaskToEvent = async function(eventId) {
+            const taskInput = document.getElementById(`newTask_${eventId}`);
+            const deadlineInput = document.getElementById(`newTaskDeadline_${eventId}`);
+            const title = taskInput?.value;
+            const deadline = deadlineInput?.value;
+            
+            if (!title || !deadline) {
+                showMessage('Заполните название и срок задачи', true);
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/add_task_to_event', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ event_id: eventId, title, deadline })
+                });
+                if (response.ok) {
+                    showMessage('✅ Задача добавлена!');
+                    taskInput.value = '';
+                    deadlineInput.value = '';
+                    applyFilters();
+                } else {
+                    const error = await response.json();
+                    showMessage(error.error || 'Ошибка добавления', true);
+                }
+            } catch(e) {
+                showMessage('Ошибка сервера', true);
+            }
+        };
+
+        // Загрузка единичных задач
+        async function loadStandaloneTasks(studentId) {
+            if (!studentId) {
+                document.getElementById('standaloneTasksUl').innerHTML = '<li>Выберите аспиранта</li>';
+                return;
+            }
+            const data = await fetchAPI(`/api/get_standalone_tasks/${studentId}`);
+            const list = document.getElementById('standaloneTasksUl');
+            if (data.tasks && data.tasks.length > 0) {
+                list.innerHTML = data.tasks.map(task => `
+                    <li><span>📌 ${escapeHtml(task.title)}</span><span>срок: ${task.deadline} ${task.status === 'completed' ? '✅' : '⏳'}</span></li>
+                `).join('');
+            } else {
+                list.innerHTML = '<li>📭 Нет единичных задач</li>';
+            }
+        }
+
+        // Добавление единичной задачи
+        document.getElementById('addStandaloneBtn')?.addEventListener('click', async () => {
+            const user_id = document.getElementById('standaloneStudent').value;
+            const title = document.getElementById('standaloneTitle').value;
+            const deadline = document.getElementById('standaloneDeadline').value;
+            
+            if (!user_id || !title || !deadline) {
+                showMessage('Заполните все поля', true);
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/create_standalone_task', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, deadline, user_id })
+                });
+                if (response.ok) {
+                    showMessage('✅ Единичная задача добавлена!');
+                    document.getElementById('standaloneTitle').value = '';
+                    document.getElementById('standaloneDeadline').value = '';
+                    loadStandaloneTasks(user_id);
+                } else {
+                    showMessage('Ошибка при добавлении', true);
+                }
+            } catch(e) {
+                showMessage('Ошибка сервера', true);
+            }
+        });
+
+        // Применение фильтров
+        async function applyFilters() {
+            const supervisorId = document.getElementById('filterSupervisor')?.value || 'all';
+            const studentId = document.getElementById('filterStudent')?.value || 'all';
+            currentYear = document.getElementById('filterYear')?.value || 'all';
+            currentGroup = document.getElementById('filterGroup')?.value || 'all';
+            await loadEvents(supervisorId, studentId, currentYear, currentGroup);
+        }
+
+        document.getElementById('applyFilterBtn')?.addEventListener('click', applyFilters);
+        document.getElementById('standaloneStudent')?.addEventListener('change', (e) => {
+            loadStandaloneTasks(e.target.value);
+        });
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        // Инициализация
+        loadFilters();
+        loadEvents();
+        loadStandaloneTasks('');
+    </script>
+</body>
+</html>
